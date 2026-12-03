@@ -25,8 +25,24 @@ jobs:
       - uses: open-policy-agent/setup-opa@v2
         with:
           version: "1.23.0"
-      - run: python -m pip install ".[test,audit]"
-      - run: opa test tokengraph/policies --fail-on-empty
+      - run: python -m pip install ".[test,audit,sir]"
+      - run: opa test tokengraph/policies --fail-on-empty --strict-builtin-errors
       - run: python -m pytest -q
       - run: python -m tokengraph contain --require-opa
       - run: python -m tokengraph audit-ca --require-z3
+      - run: python -m tokengraph audit-ca --extended --require-z3
+      - run: python -m tokengraph benchmark --all --seed 7
+      - run: python -m tokengraph report --all --deliver-local --out outputs/verified-packets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: four-synthetic-incident-packets
+          path: outputs/verified-packets/
+  hosted-kql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install .
+      - run: python -m tokengraph.verify_activity_kql

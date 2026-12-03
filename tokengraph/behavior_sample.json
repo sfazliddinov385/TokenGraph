@@ -1,0 +1,18 @@
+{
+  "baseline": {"trusted_asns":[64512,64513],"first_party_apps":["lab-office-client"],"approved_change_ids":["GR-OK","KEY-OK"]},
+  "events": [
+    {"id":"DC-1","kind":"device_code","time":"2026-11-18T12:00:00Z","account":"alex@northwind.example","session":"S-DEVICE","app":"lab-office-client","success":true,"asn":64522},
+    {"id":"RT-1","kind":"refresh","time":"2026-11-18T12:01:00Z","account":"alex@northwind.example","session":"S-CLIENT","app":"lab-office-client","success":true,"asn":64522,"scopes":["offline_access"]},
+    {"id":"GR-1","kind":"grant","time":"2026-11-18T12:02:00Z","account":"alex@northwind.example","session":"S-CLIENT","app":"lab-office-client","success":true,"scopes":["Files.Read.All"]},
+    {"id":"KEY-1","kind":"credential","time":"2026-11-18T12:03:00Z","account":"alex@northwind.example","session":"S-CLIENT","app":"lab-office-client","success":true,"resource":"lab-key"},
+    {"id":"DL-1","kind":"download","time":"2026-11-18T12:04:00Z","account":"alex@northwind.example","session":"S-CLIENT","app":"lab-office-client","success":true,"resource":"file-1"},
+    {"id":"DL-2","kind":"download","time":"2026-11-18T12:05:00Z","account":"alex@northwind.example","session":"S-CLIENT","app":"lab-office-client","success":true,"resource":"file-2"},
+    {"id":"DL-3","kind":"download","time":"2026-11-18T12:06:00Z","account":"alex@northwind.example","session":"S-CLIENT","app":"lab-office-client","success":true,"resource":"file-3"},
+    {"id":"DL-4","kind":"download","time":"2026-11-18T12:07:00Z","account":"alex@northwind.example","session":"S-CLIENT","app":"lab-office-client","success":true,"resource":"file-4"},
+    {"id":"DL-5","kind":"download","time":"2026-11-18T12:08:00Z","account":"alex@northwind.example","session":"S-CLIENT","app":"lab-office-client","success":true,"resource":"file-5"},
+    {"id":"DC-OK","kind":"device_code","time":"2026-11-18T12:04:00Z","account":"jo@northwind.example","session":"S-CLIENT","app":"lab-office-client","success":true,"asn":64512},
+    {"id":"GR-OK","kind":"grant","time":"2026-11-18T12:05:00Z","account":"jo@northwind.example","session":"S-CLIENT","app":"lab-office-client","success":true,"scopes":["Files.Read.All"]},
+    {"id":"KEY-OK","kind":"credential","time":"2026-11-18T12:06:00Z","account":"jo@northwind.example","session":"S-CLIENT","app":"lab-office-client","success":true,"resource":"planned-rotation"},
+    {"id":"DL-FAIL","kind":"download","time":"2026-11-18T12:09:00Z","account":"alex@northwind.example","session":"S-CLIENT","app":"lab-office-client","success":false,"resource":"file-6"}
+  ]
+}

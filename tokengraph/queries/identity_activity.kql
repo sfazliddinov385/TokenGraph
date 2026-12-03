@@ -1,0 +1,32 @@
+// Normalized lab input. Supply the reviewed baselines and scope the query to the capture.
+let trusted = dynamic([64512,64513]);
+let firstParty = dynamic(["lab-office-client"]);
+let approved = dynamic(["GR-OK","KEY-OK"]);
+let activity = TokenGraphActivity_CL
+| summarize take_any(*) by EventId
+| where Success == true
+| extend Account=tolower(Account), Unfamiliar=ASN > 0 and not(set_has_element(trusted,tolong(ASN)));
+let singles = activity
+| extend Rule=case(Kind == "device_code" and Unfamiliar, "device_code",
+    Kind == "grant" and not(set_has_element(approved,EventId)) and array_length(set_intersect(Scopes,dynamic(["Mail.ReadWrite","Files.Read.All","Sites.Read.All","User.Read.All"]))) > 0, "oauth_grant",
+    Kind == "credential" and not(set_has_element(approved,EventId)), "app_credential","")
+| where isnotempty(Rule) | project Rule,Account,SessionId,AppId,Evidence=pack_array(EventId);
+let downloads = activity | where Kind == "download" and isnotempty(Resource);
+let bursts = downloads | project Account,SessionId,AppId,EndTime=TimeGenerated,EndId=EventId
+| join kind=inner (downloads | project Account,SessionId,AppId,TimeGenerated,EventId,Resource) on Account,SessionId,AppId
+| where TimeGenerated between ((EndTime-10m)..EndTime) and (TimeGenerated < EndTime or strcmp(EventId,EndId) <= 0)
+| sort by TimeGenerated asc, EventId asc
+| summarize Files=make_set(Resource),Evidence=make_list(EventId),StartTime=min(TimeGenerated) by Account,SessionId,AppId,EndTime,EndId
+| where array_length(Files) >= 5
+| sort by Account asc,SessionId asc,AppId asc,EndTime asc,EndId asc
+| extend NewEpisode=isnull(prev(EndTime)) or Account != prev(Account) or SessionId != prev(SessionId) or AppId != prev(AppId) or EndTime-prev(EndTime)>10m
+| where NewEpisode;
+let clients = bursts | join kind=inner (activity
+| where Kind == "refresh" and Unfamiliar and set_has_element(firstParty,AppId) and set_has_element(Scopes,"offline_access")
+| project Account,SessionId,AppId,RefreshAt=TimeGenerated,RefreshId=EventId) on Account,SessionId,AppId
+| where RefreshAt between ((EndTime-10m)..StartTime)
+| sort by EndId asc,RefreshAt desc,RefreshId asc
+| extend Rank=row_number(1,prev(EndId)!=EndId) | where Rank == 1
+| project Rule="first_party_refresh",Account,SessionId,AppId,Evidence=array_concat(pack_array(RefreshId),Evidence);
+union singles, (bursts | project Rule="download_burst",Account,SessionId,AppId,Evidence), clients
+| order by Rule asc, Account asc, SessionId asc, AppId asc

@@ -87,23 +87,26 @@ def export_cases(capture: Capture, output: Path) -> list[Path]:
     output.mkdir(parents=True, exist_ok=True)
     paths = []
     for case in findings:
-        files = packet(case, events)
-        digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()[:24]
-        dest = output / f"TG-{digest}"
-        # Publish whole packets atomically. Identical reruns reuse the same folder.
-        with TemporaryDirectory(dir=output) as tmp:
-            stage = Path(tmp) / "packet"
-            stage.mkdir()
-            for name, content in files.items():
-                (stage / name).write_bytes(content.encode("utf-8"))
-            if not dest.exists():
-                try:
-                    stage.rename(dest)
-                except OSError:
-                    if not dest.is_dir():
-                        raise
-            if not all((dest / n).is_file() and (dest / n).read_bytes() == s.encode("utf-8")
-                       for n, s in files.items()):
-                raise ValueError(f"Existing case files changed in {dest}. Select a new output folder.")
-        paths.append(dest)
+        paths.append(save_packet(output, "TG", packet(case, events)))
     return paths
+
+
+def save_packet(output: Path, prefix: str, files: dict[str, str]) -> Path:
+    output.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()[:24]
+    dest = output / f"{prefix}-{digest}"
+    with TemporaryDirectory(dir=output) as tmp:
+        stage = Path(tmp) / "packet"
+        stage.mkdir()
+        for name, content in files.items():
+            (stage / name).write_bytes(content.encode("utf-8"))
+        if not dest.exists():
+            try:
+                stage.rename(dest)
+            except OSError:
+                if not dest.is_dir():
+                    raise
+        if not all((dest / n).is_file() and (dest / n).read_bytes() == s.encode("utf-8")
+                   for n, s in files.items()):
+            raise ValueError(f"Existing case files changed in {dest}. Select a new output folder.")
+    return dest

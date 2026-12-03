@@ -32,9 +32,15 @@ def main() -> None:
     audit.add_argument("--require-z3", action="store_true", help="Require the Z3 solver to verify every check.")
     bench = commands.add_parser("benchmark", help="Score the first detector against 30 synthetic days.")
     bench.add_argument("--seed", type=int, default=DEFAULT_SEED, help="Reproduce a generated capture.")
+    bench.add_argument("--all", action="store_true", help="Score all scenarios plus the identity activity rules.")
+    signals = commands.add_parser("signals", help="Detect device-code, OAuth, credential and download activity.")
+    signals.add_argument("path", nargs="?", type=Path, default=Path(__file__).with_name("behavior_sample.json"))
+    audit.add_argument("--extended", action="store_true", help="Include group, authentication flow and token protection checks.")
+    report.add_argument("--all", action="store_true", help="Export the four bundled incident packets.")
+    report.add_argument("--deliver-local", action="store_true", help="Deliver the four packets to a temporary local SIR mock.")
     exposure = commands.add_parser("exposure", help="Check token use after a simulated session revocation.")
     exposure.add_argument("path", type=Path, nargs="?", default=Path(__file__).with_name("scenario_c.json"))
-    for command in (demo, custom, bench, sessions, contain, audit, exposure):
+    for command in (demo, custom, bench, sessions, contain, audit, exposure, signals):
         command.add_argument("--json", action="store_true", help="Print the result as JSON.")
     args = parser.parse_args()
     if args.command == "demo" and args.html and not args.all:
@@ -43,6 +49,13 @@ def main() -> None:
         print(scenario_query(), end="")
         return
     if args.command == "benchmark":
+        if args.all:
+            from .suite_benchmark import benchmark_all, format_score
+            score = benchmark_all(args.seed)
+            print(json.dumps(score, indent=2) if args.json else format_score(score))
+            if not score["passed"]:
+                parser.exit(1)
+            return
         score = benchmark(args.seed)
         if args.json:
             print(json.dumps(score, indent=2))
@@ -54,6 +67,20 @@ def main() -> None:
             print(f"False alerts per 10,000 benign events: {score['false_alerts_per_10000_benign_events']:.2f}")
         return
     try:
+        if args.command == "signals":
+            from .signals import BehaviorCapture, detect
+            findings = detect(BehaviorCapture.read(args.path))
+            print(json.dumps(findings, indent=2) if args.json else "\n".join(
+                f"{x['rule']} | {x['account']} | {', '.join(x['evidence'])}" for x in findings) or "No findings.")
+            return
+        if args.command == "report" and args.deliver_local and not args.all:
+            parser.error("--deliver-local requires report --all")
+        if args.command == "report" and args.all:
+            if args.path != Path(__file__).with_name("scenario_a.json"):
+                parser.error("report --all uses the bundled scenarios and takes no capture path")
+            from .case_delivery import export_suite
+            print(json.dumps(export_suite(args.out, args.deliver_local), indent=2))
+            return
         if args.command == "demo" and args.all:
             from .showcase import html_report, run, summary
             result = run()
@@ -75,6 +102,10 @@ def main() -> None:
             return
         if args.command == "audit-ca":
             from .ca_audit import FIXTURES, audit_snapshot, display
+            if args.extended:
+                from .policy_coverage import compare
+                print(display(compare(args.path, args.require_z3), args.json))
+                return
             paths = [args.path] if args.path else [FIXTURES / "before.json", FIXTURES / "after.json"]
             print(display([audit_snapshot(path, args.require_z3) for path in paths], args.json))
             return

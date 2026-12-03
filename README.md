@@ -23,7 +23,24 @@ To export an HTML investigation report with expandable evidence for each case:
 .\.venv\Scripts\python.exe -m tokengraph demo --all --html outputs\tokengraph-v3-demo.html
 ```
 
-The four cases validate the local demo. The 30-day precision and false-alert figures below apply only to the mailbox detector. The Sentinel queries require a compatible workspace and source tables. The ServiceNow export is a draft ticket.
+## Run the full V3 lab
+
+| Command (after `python -m tokengraph`) | What you can verify |
+|---|---|
+| `signals` | Detects a device-code sign-in by itself, an unapproved grant or credential, and an unusual refresh followed by a file-download burst. |
+| `benchmark --all` | Scores nine types of findings across scenarios A–D against their expected source IDs. |
+| `audit-ca --extended --require-z3 --json` | Shows a concrete test profile for each missed control and checks the fixed configuration. |
+| `report --all --deliver-local --out outputs/verified-packets` | Creates four evidence packets, sends each ticket to a temporary local ServiceNow-compatible endpoint and reads it back. |
+
+The 30-day mixed benchmark (seed 42) processed 56,762 synthetic records. It found all 18 expected findings and produced one extra mailbox alert. Precision was 94.74%, recall was 100%, and the false-alert rate was 0.18 per 10,000 benign records. Findings can share evidence, such as a refresh and a burst of five downloads. These figures measure this lab workload.
+
+The behavior detector accepts a validated JSON capture (`signals path/to/capture.json`). The baseline lists trusted network numbers, first-party app IDs and approved change event IDs. A burst means five distinct files in ten rolling minutes for the same account, session and app. The first-party rule also requires a successful unfamiliar-network refresh with offline access before the downloads. The matching KQL uses the normalized columns documented by `tokengraph/verify_activity_kql.py` and the same reviewed baseline. The public-demo parity check sends only the bundled synthetic sample and its negative control.
+
+The original four scenario queries were verified on 40 stored synthetic records in Azure Log Analytics. [Azure validation results](docs/azure-validation.md)
+
+Each packet contains the source records, incident brief, ticket JSON and reviewable PowerShell. Running the generated plan prints the proposed commands. The shared-app simulation compares those actions with the access graph and accounts for legitimate users. The possible device-replay finding requires ownership confirmation. For an already issued token, the report records the remaining exposure window.
+
+The extended policy check covers two employee cohorts, three platforms, browser and native clients, ordinary and device-code flows, MFA and protected sessions. Both finite enumeration and Z3 check the same five requirements. Profiles describe the sample policies. The mock ticket server binds only to loopback for the duration of the command. Install `.[sir]` to use FastAPI, or use the built-in HTTP server. A repeat delivery with identical content reuses the ticket within the same mock session.
 
 The mailbox KQL also ran on Microsoft’s hosted Log Analytics demo workspace. It returned one finding for the bundled sample and zero when the forwarding address was changed to an internal domain. [Results and PowerShell steps](docs/scenario-a-validation.md)
 
@@ -58,7 +75,7 @@ This is a lead for an analyst to investigate. The rule connects records by accou
 
 This generates 30 days of synthetic mail activity across 200 accounts. Ten planted incidents are mixed with ordinary clicks, internal forwards, grants with limited permissions, and activity from unrelated sessions. The detector receives only events. The scorer compares all three evidence IDs with a separate answer key. Use `--json` for the metrics and unmatched rule IDs, or `--seed 7` to vary users, times, and ordering within the same scenarios.
 
-On the default seed (42), the detector caught all ten planted incidents in 50,973 events. One approved partner forward also triggered an alert because the upstream system incorrectly labeled an earlier click as phishing. That gives 10 correct alerts out of 11 and about 0.20 false alerts per 10,000 benign events. These figures describe this synthetic mailbox workload. Live Microsoft logs, KQL validation, and the other V3 scenarios are separate milestones.
+On the default seed (42), the detector caught all ten planted mailbox incidents in 50,973 events. One approved partner forward also triggered an alert because the upstream system incorrectly labeled an earlier click as phishing. That gives 10 correct alerts out of 11 and about 0.20 false alerts per 10,000 benign events. Use `benchmark --all` for the mixed workload.
 
 ## Compare cleanup plans for a shared app (Part 5)
 
