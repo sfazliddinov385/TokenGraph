@@ -1,0 +1,85 @@
+{
+  "tables": {
+    "SigninLogs": [
+      {
+        "Id": "win",
+        "TimeGenerated": "2026-01-15T10:10:00Z",
+        "UserPrincipalName": "analyst@lab.invalid",
+        "SessionId": "session",
+        "IPAddress": "192.0.2.2",
+        "AutonomousSystemNumber": "64512",
+        "ResultType": "0",
+        "ClientAppUsed": "Browser",
+        "IncomingTokenType": "primaryRefreshToken",
+        "DeviceDetail": {
+          "deviceId": "device-1",
+          "operatingSystem": "Windows",
+          "isManaged": true
+        }
+      }
+    ],
+    "AADNonInteractiveUserSignInLogs": [
+      {
+        "Id": "external",
+        "TimeGenerated": "2026-01-15T10:20:00Z",
+        "UserPrincipalName": "analyst@lab.invalid",
+        "SessionId": "session",
+        "IPAddress": "203.0.113.2",
+        "AutonomousSystemNumber": "64520",
+        "ResultType": "0",
+        "ClientAppUsed": "Browser",
+        "IncomingTokenType": "primaryRefreshToken",
+        "DeviceDetail": "{\"deviceId\":\"device-1\",\"operatingSystem\":\"Linux\",\"isManaged\":false}"
+      },
+      {
+        "Id": "earlier",
+        "TimeGenerated": "2026-01-15T10:09:00Z",
+        "UserPrincipalName": "analyst@lab.invalid",
+        "SessionId": "session",
+        "IPAddress": "203.0.113.2",
+        "AutonomousSystemNumber": "64520",
+        "ResultType": "0",
+        "ClientAppUsed": "Browser",
+        "IncomingTokenType": "primaryRefreshToken",
+        "DeviceDetail": "{\"deviceId\":\"device-1\",\"operatingSystem\":\"Linux\",\"isManaged\":false}"
+      },
+      {
+        "Id": "late",
+        "TimeGenerated": "2026-01-15T10:21:00Z",
+        "UserPrincipalName": "analyst@lab.invalid",
+        "SessionId": "session",
+        "IPAddress": "203.0.113.2",
+        "AutonomousSystemNumber": "64520",
+        "ResultType": "0",
+        "ClientAppUsed": "Browser",
+        "IncomingTokenType": "primaryRefreshToken",
+        "DeviceDetail": "{\"deviceId\":\"device-1\",\"operatingSystem\":\"Linux\",\"isManaged\":false}"
+      },
+      {
+        "Id": "vpn",
+        "TimeGenerated": "2026-01-15T10:15:00Z",
+        "UserPrincipalName": "analyst@lab.invalid",
+        "SessionId": "session",
+        "IPAddress": "192.0.2.12",
+        "AutonomousSystemNumber": "64520",
+        "ResultType": "0",
+        "ClientAppUsed": "Browser",
+        "IncomingTokenType": "primaryRefreshToken",
+        "DeviceDetail": "{\"deviceId\":\"device-1\",\"operatingSystem\":\"Linux\",\"isManaged\":false}"
+      }
+    ]
+  },
+  "settings": {
+    "managedRanges": [
+      "192.0.2.0/24"
+    ]
+  },
+  "evidence": [
+    "InsideId"
+  ],
+  "expected": {
+    "external": [
+      "win"
+    ]
+  }
+}

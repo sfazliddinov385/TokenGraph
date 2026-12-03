@@ -95,4 +95,12 @@ def score_findings(seed: int, total_events: int, expected: set[Evidence], findin
 
 def benchmark(seed: int) -> dict:
     capture, expected = generate(seed)
-    return score_findings(seed, len(capture.events), expected, hunt(capture))
+    score = score_findings(seed, len(capture.events), expected, hunt(capture))
+    # Each generated workflow ends with one rule. A bad evidence match on a planted
+    # attack is scored separately from a benign workflow that raised an alert.
+    workflow_ids = {event.event_id for event in capture.events if isinstance(event, InboxRule)}
+    benign_workflows = workflow_ids - {rule_id for _, _, rule_id in expected}
+    false_workflows = benign_workflows.intersection(score["false_alert_rule_ids"])
+    score["near_miss_chains"] = len(benign_workflows)
+    score["false_alerted_near_miss_chains"] = len(false_workflows)
+    return score

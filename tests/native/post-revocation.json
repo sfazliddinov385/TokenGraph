@@ -1,0 +1,101 @@
+{
+  "tables": {
+    "AuditLogs": [
+      {
+        "Id": "revoked1",
+        "TimeGenerated": "2026-01-15T10:00:00Z",
+        "OperationName": "Update StsRefreshTokenValidFrom Timestamp",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "userPrincipalName": "analyst@lab.invalid",
+            "ipAddress": "198.51.100.4"
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "user-1",
+            "userPrincipalName": "analyst@lab.invalid"
+          }
+        ]
+      },
+      {
+        "Id": "revoked2",
+        "TimeGenerated": "2026-01-15T10:30:00Z",
+        "OperationName": "Update StsRefreshTokenValidFrom Timestamp",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "userPrincipalName": "analyst@lab.invalid",
+            "ipAddress": "198.51.100.4"
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "user-1",
+            "userPrincipalName": "analyst@lab.invalid"
+          }
+        ]
+      }
+    ],
+    "MicrosoftGraphActivityLogs": [
+      {
+        "TimeGenerated": "2026-01-15T10:18:00Z",
+        "RequestId": "req1",
+        "UserId": "user-1",
+        "ResponseStatusCode": 200,
+        "TokenIssuedAt": "2026-01-15T09:50:00Z",
+        "RequestMethod": "GET",
+        "RequestUri": "https://graph.microsoft.com/v1.0/me"
+      },
+      {
+        "TimeGenerated": "2026-01-15T10:45:00Z",
+        "RequestId": "req2",
+        "UserId": "user-1",
+        "ResponseStatusCode": 200,
+        "TokenIssuedAt": "2026-01-15T10:10:00Z",
+        "RequestMethod": "GET",
+        "RequestUri": "https://graph.microsoft.com/v1.0/me"
+      },
+      {
+        "TimeGenerated": "2026-01-15T10:40:00Z",
+        "RequestId": "fresh",
+        "UserId": "user-1",
+        "ResponseStatusCode": 200,
+        "TokenIssuedAt": "2026-01-15T10:35:00Z",
+        "RequestMethod": "GET",
+        "RequestUri": "https://graph.microsoft.com/v1.0/me"
+      },
+      {
+        "TimeGenerated": "2026-01-15T10:42:00Z",
+        "RequestId": "denied",
+        "UserId": "user-1",
+        "ResponseStatusCode": 401,
+        "TokenIssuedAt": "2026-01-15T09:55:00Z",
+        "RequestMethod": "GET",
+        "RequestUri": "https://graph.microsoft.com/v1.0/me"
+      },
+      {
+        "TimeGenerated": "2026-01-15T10:42:00Z",
+        "RequestId": "other",
+        "UserId": "user-2",
+        "ResponseStatusCode": 200,
+        "TokenIssuedAt": "2026-01-15T09:55:00Z",
+        "RequestMethod": "GET",
+        "RequestUri": "https://graph.microsoft.com/v1.0/me"
+      }
+    ]
+  },
+  "settings": {},
+  "evidence": [
+    "RevocationRecord"
+  ],
+  "expected": {
+    "req1": [
+      "revoked1"
+    ],
+    "req2": [
+      "revoked2"
+    ]
+  }
+}

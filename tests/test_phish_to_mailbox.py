@@ -75,3 +75,10 @@ def test_report_times_share_one_time_zone(chain):
     chain["events"][0]["time"] = "2026-11-17T04:02:00-06:00"
     finding, = hunt(Capture.model_validate(chain))
     assert finding["click_time"] == "2026-11-17T10:02:00.000000Z"
+
+
+def test_mailbox_settings_permission_alone_is_enough(chain):
+    # Microsoft Graph creates inbox rules with MailboxSettings.ReadWrite, not Mail.ReadWrite.
+    chain["events"][1]["scopes"] = ["MailboxSettings.ReadWrite", "offline_access"]
+    finding, = hunt(Capture.model_validate(chain))
+    assert finding["rule_id"] == "EXCH-304"

@@ -1,0 +1,47 @@
+id: 9a987ec7-dafd-489f-bd1b-c801f9eb903c
+name: Successful Graph request after session revocation
+description: A Graph request succeeded after a user revocation using a token issued before the revocation.
+version: 1.0.0
+kind: Scheduled
+severity: Medium
+queryFrequency: 1h
+queryPeriod: 3d
+triggerOperator: gt
+triggerThreshold: 0
+tactics: ["DefenseEvasion"]
+relevantTechniques: ["T1550.001"]
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes: ["AuditLogs"]
+  - connectorId: MicrosoftGraphActivityLogs
+    dataTypes: ["MicrosoftGraphActivityLogs"]
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Account
+customDetails:
+  SourceRecord: RequestId
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+query: |
+  let runEnd = bin(now(), 1h);
+  let runStart = runEnd - 1h;
+  let revocations = AuditLogs
+  | where TimeGenerated between ((runStart - 2d) .. runEnd)
+  | where OperationName =~ "Update StsRefreshTokenValidFrom Timestamp" and Result =~ "success" and isnotempty(Id)
+  | mv-expand target=TargetResources
+  | extend UserId=tolower(tostring(target.id)), Account=tolower(tostring(target.userPrincipalName))
+  | where isnotempty(UserId)
+  | project UserId, Account, RevokedAt=TimeGenerated, RevocationRecord=Id, RevocationIngested=ingestion_time();
+  MicrosoftGraphActivityLogs
+  | where TimeGenerated between ((runStart - 1d) .. runEnd)
+  | where ResponseStatusCode between (200 .. 299) and isnotempty(UserId) and isnotempty(RequestId)
+  | extend UserId=tolower(UserId), RequestIngested=ingestion_time()
+  | join kind=inner revocations on UserId
+  | where TimeGenerated > RevokedAt and TimeGenerated <= RevokedAt + 24h and TokenIssuedAt < RevokedAt
+  | summarize arg_max(RevokedAt, *) by UserId, RequestId
+  | extend ObservedAt=max_of(RequestIngested, RevocationIngested)
+  | where ObservedAt >= runStart and ObservedAt < runEnd
+  | project TimeGenerated, Account, UserId, RevocationRecord, RevokedAt, RequestId, TokenIssuedAt, AppId,
+            SessionId, RequestMethod, ResourcePath=tostring(parse_url(RequestUri).Path), ResponseStatusCode

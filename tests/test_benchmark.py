@@ -18,6 +18,8 @@ def test_benchmark_from_cli():
     assert len(score["false_alert_rule_ids"]) == 1
     assert score["precision"] == 10 / 11
     assert score["false_alerts_per_10000_benign_events"] == 10000 / 50943
+    assert score["near_miss_chains"] == 181
+    assert score["false_alerted_near_miss_chains"] == 1
 
 
 def test_wrong_click_for_right_rule_is_not_a_correct_finding():

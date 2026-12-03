@@ -51,3 +51,12 @@ def test_unrelated_directory_changes_are_excluded(capture):
     capture.changes[1].time += timedelta(days=2)
     case, = investigate(capture)
     assert [c["id"] for c in case["changes"]] == ["AUD-B3"]
+
+
+def test_changes_between_signins_and_at_last_boundary(capture):
+    first, last = capture.signins[:2]
+    capture.changes[0].time = first.TimeGenerated + timedelta(minutes=2)
+    capture.changes[1].time = last.TimeGenerated + timedelta(hours=24)
+    capture.changes[2].time = capture.changes[1].time + timedelta(microseconds=1)
+    case, = investigate(capture)
+    assert [c["id"] for c in case["changes"]] == ["AUD-B1", "AUD-B2"]

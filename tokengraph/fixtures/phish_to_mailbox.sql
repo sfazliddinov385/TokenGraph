@@ -15,7 +15,8 @@ FROM inbox_rules r
 JOIN grants g ON g.upn = r.upn AND g.session_id = r.session_id AND g.ts <= r.ts
 JOIN clicks c ON c.upn = g.upn AND c.ts <= g.ts
 WHERE c.verdict = 'phishing'
-  AND list_contains(g.scopes, 'Mail.ReadWrite')
+  -- Creating inbox rules through Microsoft Graph needs MailboxSettings.ReadWrite.
+  AND list_has_any(g.scopes, ['Mail.ReadWrite', 'MailboxSettings.ReadWrite'])
   AND r.forward_to IS NOT NULL
   AND NOT list_contains(?::VARCHAR[], split_part(r.forward_to, '@', 2))
   AND r.ts <= c.ts + INTERVAL '30 minutes'

@@ -1,0 +1,47 @@
+id: 47b66914-9efe-43bf-bc9e-52320d14cf5d
+name: One device ID on two networks and operating systems
+description: A managed Windows sign-in and an outside sign-in share an account and device ID within ten minutes. Configure managedRanges.
+version: 1.0.0
+kind: Scheduled
+severity: Medium
+queryFrequency: 1h
+queryPeriod: 3d
+triggerOperator: gt
+triggerThreshold: 0
+tactics: ["DefenseEvasion"]
+relevantTechniques: ["T1078.004"]
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes: ["SigninLogs","AADNonInteractiveUserSignInLogs"]
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Account
+customDetails:
+  SourceRecord: OutsideId
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+query: |
+  let runEnd = bin(now(), 1h);
+  let runStart = runEnd - 1h;
+  let managedRanges = dynamic([]); // Set to the tenant's reviewed IPv4 egress CIDRs.
+  let signins = union (SigninLogs | extend Detail=todynamic(DeviceDetail)),
+                      (AADNonInteractiveUserSignInLogs | extend Detail=todynamic(DeviceDetail))
+  | where TimeGenerated between ((runStart - 1d - 10m) .. runEnd)
+  | where ResultType == "0" and IncomingTokenType in~ ("primaryRefreshToken","primary refresh token")
+  | extend Account=tolower(UserPrincipalName), DeviceId=tolower(tostring(Detail.deviceId)),
+           OS=tolower(tostring(Detail.operatingSystem)), Managed=tolower(tostring(Detail.isManaged))
+  | where array_length(managedRanges)>0 and isnotempty(Account) and isnotempty(DeviceId) and isnotempty(OS)
+  | where isnotempty(Id) and isnotnull(parse_ipv4(IPAddress))
+  | extend OnNetwork=ipv4_is_in_any_range(IPAddress, managedRanges)
+  | project Account, DeviceId, OS, Managed, OnNetwork, TimeGenerated, Id, IPAddress, Ingested=ingestion_time();
+  signins
+  | where OnNetwork and OS startswith "windows" and Managed == "true"
+  | project Account, DeviceId, InsideTime=TimeGenerated, InsideId=Id, InsideIP=IPAddress, InsideIngested=Ingested
+  | join kind=inner (signins | where OnNetwork == false and OS !startswith "windows") on Account, DeviceId
+  | where TimeGenerated between (InsideTime .. (InsideTime + 10m))
+  | summarize arg_max(InsideTime, *) by Account, DeviceId, Id
+  | extend ObservedAt=max_of(InsideIngested,Ingested)
+  | where ObservedAt >= runStart and ObservedAt < runEnd
+  | project TimeGenerated, Account, DeviceId, InsideTime, InsideId, InsideIP, OutsideId=Id, OS, OutsideIP=IPAddress

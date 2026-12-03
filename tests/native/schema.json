@@ -1,0 +1,60 @@
+{
+  "SigninLogs": {
+    "TimeGenerated": "datetime",
+    "Id": "string",
+    "UserPrincipalName": "string",
+    "SessionId": "string",
+    "IPAddress": "string",
+    "AutonomousSystemNumber": "string",
+    "ResultType": "string",
+    "ClientAppUsed": "string",
+    "IncomingTokenType": "string",
+    "DeviceDetail": "dynamic"
+  },
+  "AADNonInteractiveUserSignInLogs": {
+    "TimeGenerated": "datetime",
+    "Id": "string",
+    "UserPrincipalName": "string",
+    "SessionId": "string",
+    "IPAddress": "string",
+    "AutonomousSystemNumber": "string",
+    "ResultType": "string",
+    "ClientAppUsed": "string",
+    "IncomingTokenType": "string",
+    "DeviceDetail": "string"
+  },
+  "AuditLogs": {
+    "TimeGenerated": "datetime",
+    "Id": "string",
+    "OperationName": "string",
+    "Result": "string",
+    "InitiatedBy": "dynamic",
+    "TargetResources": "dynamic",
+    "AdditionalDetails": "dynamic"
+  },
+  "OfficeActivity": {
+    "TimeGenerated": "datetime",
+    "OfficeId": "string",
+    "OfficeWorkload": "string",
+    "Operation": "string",
+    "UserId": "string",
+    "ResultStatus": "string",
+    "Parameters": "string",
+    "ClientAppId": "string",
+    "AppId": "string",
+    "AppAccessContext": "dynamic",
+    "MailboxOwnerUPN": "string"
+  },
+  "MicrosoftGraphActivityLogs": {
+    "TimeGenerated": "datetime",
+    "RequestId": "string",
+    "UserId": "string",
+    "AppId": "string",
+    "IPAddress": "string",
+    "RequestMethod": "string",
+    "RequestUri": "string",
+    "ResponseStatusCode": "int",
+    "TokenIssuedAt": "datetime",
+    "SessionId": "string"
+  }
+}

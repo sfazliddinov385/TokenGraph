@@ -12,6 +12,7 @@ from .events import Capture, Click, Grant, InboxRule
 
 
 PLAN = Path(__file__).with_name("review-plan.ps1")
+MAILBOX_SCOPES = {"Mail.ReadWrite", "MailboxSettings.ReadWrite"}
 
 
 def evidence(case: dict, events: dict) -> list[tuple[str, str, str]]:
@@ -21,12 +22,12 @@ def evidence(case: dict, events: dict) -> list[tuple[str, str, str]]:
     if not (click.user == grant.user == rule.user == case["account"]
             and grant.session_id == rule.session_id == case["session_id"]
             and grant.app_id == case["app_id"] and rule.forward_to == case["forward_to"]
-            and click.verdict == "phishing" and "Mail.ReadWrite" in grant.scopes):
+            and click.verdict == "phishing" and MAILBOX_SCOPES.intersection(grant.scopes)):
         raise ValueError("Finding does not match its source records")
     timeline = []
     for event, key, detail in (
         (click, "click_time", "Email security recorded a click and classified the link as phishing."),
-        (grant, "grant_time", f"The account granted Mail.ReadWrite to {grant.app_id}."),
+        (grant, "grant_time", f"The account granted {', '.join(sorted(MAILBOX_SCOPES.intersection(grant.scopes)))} to {grant.app_id}."),
         (rule, "rule_time", f"A new mailbox rule forwards messages to {rule.forward_to}."),
     ):
         time = event.time.astimezone(UTC).isoformat(timespec="microseconds").replace("+00:00", "Z")

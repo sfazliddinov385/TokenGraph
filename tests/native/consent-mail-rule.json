@@ -1,0 +1,136 @@
+{
+  "tables": {
+    "AuditLogs": [
+      {
+        "TimeGenerated": "2026-01-15T09:30:00Z",
+        "Id": "consent",
+        "OperationName": "Consent to application",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "userPrincipalName": "analyst@lab.invalid"
+          }
+        },
+        "TargetResources": [
+          {
+            "displayName": "Test mail app",
+            "modifiedProperties": [
+              {
+                "displayName": "ConsentAction.Permissions",
+                "newValue": "Scope: MailboxSettings.ReadWrite"
+              }
+            ]
+          }
+        ],
+        "AdditionalDetails": [
+          {
+            "key": "AppId",
+            "value": "app-a"
+          }
+        ]
+      }
+    ],
+    "OfficeActivity": [
+      {
+        "OfficeId": "external",
+        "TimeGenerated": "2026-01-15T10:01:00Z",
+        "OfficeWorkload": "Exchange",
+        "Operation": "New-InboxRule",
+        "ResultStatus": "True",
+        "UserId": "analyst@lab.invalid",
+        "ClientAppId": "app-a",
+        "Parameters": "[{\"Name\":\"ForwardTo\",\"Value\":\"name@partner.invalid\"}]"
+      },
+      {
+        "OfficeId": "hidden",
+        "TimeGenerated": "2026-01-15T10:12:00Z",
+        "OfficeWorkload": "Exchange",
+        "Operation": "New-InboxRule",
+        "ResultStatus": "True",
+        "UserId": "analyst@lab.invalid",
+        "ClientAppId": "app-a",
+        "Parameters": "[{\"Name\":\"MoveToFolder\",\"Value\":\"RSS Feeds\"}]"
+      },
+      {
+        "OfficeId": "read",
+        "TimeGenerated": "2026-01-15T10:14:00Z",
+        "OfficeWorkload": "Exchange",
+        "Operation": "New-InboxRule",
+        "ResultStatus": "True",
+        "UserId": "analyst@lab.invalid",
+        "ClientAppId": "app-a",
+        "Parameters": "[{\"Name\":\"MarkAsRead\",\"Value\":\"True\"}]"
+      },
+      {
+        "OfficeId": "internal",
+        "TimeGenerated": "2026-01-15T10:03:00Z",
+        "OfficeWorkload": "Exchange",
+        "Operation": "New-InboxRule",
+        "ResultStatus": "True",
+        "UserId": "analyst@lab.invalid",
+        "ClientAppId": "app-a",
+        "Parameters": "[{\"Name\":\"RedirectTo\",\"Value\":\"name@lab.invalid\"}]"
+      },
+      {
+        "OfficeId": "legitimate-sort",
+        "TimeGenerated": "2026-01-15T10:06:00Z",
+        "OfficeWorkload": "Exchange",
+        "Operation": "New-InboxRule",
+        "ResultStatus": "True",
+        "UserId": "analyst@lab.invalid",
+        "ClientAppId": "app-a",
+        "Parameters": "[{\"Name\":\"MoveToFolder\",\"Value\":\"Receipts\"}]"
+      },
+      {
+        "OfficeId": "too-early",
+        "TimeGenerated": "2026-01-15T09:15:00Z",
+        "OfficeWorkload": "Exchange",
+        "Operation": "New-InboxRule",
+        "ResultStatus": "True",
+        "UserId": "analyst@lab.invalid",
+        "ClientAppId": "app-a",
+        "Parameters": "[{\"Name\":\"DeleteMessage\",\"Value\":\"True\"}]"
+      },
+      {
+        "OfficeId": "denied",
+        "TimeGenerated": "2026-01-15T10:10:00Z",
+        "OfficeWorkload": "Exchange",
+        "Operation": "New-InboxRule",
+        "ResultStatus": "Failed",
+        "UserId": "analyst@lab.invalid",
+        "ClientAppId": "app-a",
+        "Parameters": "[{\"Name\":\"ForwardTo\",\"Value\":\"x@partner.invalid\"}]"
+      },
+      {
+        "OfficeId": "different-user",
+        "TimeGenerated": "2026-01-15T10:15:00Z",
+        "OfficeWorkload": "Exchange",
+        "Operation": "New-InboxRule",
+        "ResultStatus": "True",
+        "UserId": "analyst@lab.invalid",
+        "ClientAppId": "app-a",
+        "Parameters": "[{\"Name\":\"DeleteMessage\",\"Value\":\"True\"}]",
+        "MailboxOwnerUPN": "other@lab.invalid"
+      }
+    ]
+  },
+  "expected": {
+    "external": [
+      "consent"
+    ],
+    "hidden": [
+      "consent"
+    ],
+    "read": [
+      "consent"
+    ]
+  },
+  "evidence": [
+    "ConsentRecord"
+  ],
+  "settings": {
+    "acceptedDomains": [
+      "lab.invalid"
+    ]
+  }
+}
