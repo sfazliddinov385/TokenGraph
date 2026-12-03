@@ -2,6 +2,14 @@
 
 TokenGraph is a local identity investigation lab. It connects suspicious activity with its source records and shows what different containment decisions would leave exposed.
 
+## Watch the shared-app investigation
+
+A suspicious session added a credential to an app used by 120 people. Revoking the session left three ways back in. The replay shows which changes closed those paths and why all 120 modeled users kept access.
+
+[![Replay of the shared-app case. Four modeled access paths become three after session revocation and zero after reviewed cleanup. All 120 users retain access.](docs/shared-app-replay.gif)](docs/shared-app-walkthrough.md)
+
+[Present this case in 90 seconds](docs/shared-app-walkthrough.md)
+
 Run all four scenarios from the project folder:
 
 ```powershell
