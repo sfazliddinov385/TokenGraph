@@ -6,7 +6,9 @@ TokenGraph helps security analysts investigate suspicious activity in Microsoft 
 
 **The solution.** TokenGraph reads sign-in, email, app, and device logs and puts related events on one timeline. An analyst can follow a finding back to its source records, test a cleanup plan locally, and check a saved Microsoft Entra audit record to see exactly which credential was removed.
 
-**The impact.** In a live Entra lab, both app credentials worked before cleanup. After the investigator removed `REMOVE-2`, Entra rejected its next token request (HTTP 401). `KEEP-2` still signed in and read the app through Microsoft Graph (HTTP 200). In a separate simulation, targeted cleanup closed all three paths left after sign-out, and all 120 modeled users kept access to the shared app. [Live audit record and sign-in results](docs/azure-credential-investigation.md#what-changed-in-the-live-tenant) · [Simulated cleanup and user counts](docs/shared-app-walkthrough.md)
+**The impact.** In the live Microsoft Entra lab, both app credentials could read the same app. The investigator deleted `REMOVE-2` and tested both again. Entra rejected a new token request with `REMOVE-2` (HTTP 401). `KEEP-2` still obtained a token and read the app through Microsoft Graph (HTTP 200). [See the credential removal in Entra and the before-and-after tests](docs/azure-credential-investigation.md#what-changed-in-the-live-tenant)
+
+**What about the 120 users?** In TokenGraph’s separate simulation, removing the flagged device, MFA method, and app credential closed the three paths left after sign-out. All 120 modeled users kept access because they relied on a different credential. [See how TokenGraph calculated the 120-user result](docs/shared-app-walkthrough.md)
 
 **[See the four Azure investigations, policy results, and incident reports](docs/investigation-evidence.md)**
 
