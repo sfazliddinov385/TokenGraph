@@ -20,4 +20,4 @@ From the project folder, run the model and its policy checks in PowerShell.
 
 - **What if someone actually needs that key?** A test assigns one legitimate user to the suspect key. The policy blocks removal, the access path stays open in the simulation, and all 120 users keep access. [Containment test](../tests/test_containment.py)
 - **What ran in Azure?** Log Analytics ran the detection on stored synthetic events. A separate Entra test checked two live app credentials before and after one was removed. [Azure query results](azure-validation.md) · [Live credential test](azure-credential-investigation.md)
-- **Can I inspect the handoff?** The verified build provides four incident packets, including the shared-app evidence, proposed actions, and PowerShell plan. [GitHub Actions run](https://github.com/sfazliddinov385/TokenGraph-V3/actions/runs/47034877087)
+- **Can I inspect the handoff?** The original incident reports and delivery receipts are checked into the repository. [Shared-app report](evidence/case-reports/shared-app.md) · [Delivery receipts](evidence/tool-output/ticket-receipts.json)

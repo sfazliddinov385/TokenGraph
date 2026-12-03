@@ -1,5 +1,10 @@
 name: TokenGraph checks
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
 permissions:
   contents: read
 jobs:
@@ -30,7 +35,7 @@ jobs:
       - run: opa fmt --fail --diff tokengraph/policies
       - run: opa check --strict tokengraph/policies
       - run: opa test tokengraph/policies --fail-on-empty --strict-builtin-errors --coverage
-      - run: python -m pytest -q --cov=tokengraph --cov-report=term-missing --cov-fail-under=85
+      - run: python -m pytest -q --junitxml=outputs/test-results.xml --cov=tokengraph --cov-report=term-missing --cov-report=xml:outputs/coverage.xml --cov-fail-under=85
       - run: python -m tokengraph contain --require-opa
       - run: python -m tokengraph audit-ca --require-z3
       - run: python -m tokengraph audit-ca --extended --require-z3
@@ -40,6 +45,12 @@ jobs:
         with:
           name: four-synthetic-incident-packets
           path: outputs/verified-packets/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-results
+          path: |
+            outputs/test-results.xml
+            outputs/coverage.xml
   hosted-kql:
     runs-on: ubuntu-latest
     steps:
@@ -51,4 +62,27 @@ jobs:
       - run: python -m tokengraph.verify_activity_kql
       - run: python -m pip install "PyYAML>=6,<7"
       - name: Run native rules on synthetic records and check adjacent hourly windows
-        run: python tests/native/verify.py
+        shell: bash
+        run: python tests/native/verify.py | tee native-query-results.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-query-results
+          path: native-query-results.txt
+  release-evidence:
+    if: github.event_name == 'release'
+    needs: [test, containment-policy, hosted-kql]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: evidence
+      - name: Attach the tested evidence to the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          echo "$GITHUB_SHA" > evidence/commit.txt
+          zip -qr "tokengraph-evidence-$GITHUB_SHA.zip" evidence
+          gh release upload "$RELEASE_TAG" "tokengraph-evidence-$GITHUB_SHA.zip" --repo "$GITHUB_REPOSITORY" --clobber

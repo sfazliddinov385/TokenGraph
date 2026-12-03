@@ -69,7 +69,7 @@ def main() -> None:
         else:
             print(f"Mailbox regression test | Seed {args.seed} | checks the rule against its spec")
             print(f"Planted chains caught: {score['confirmed_findings']} / {score['planted_incidents']}")
-            print(f"False alerts: {len(score['false_alert_rule_ids'])} across "
+            print(f"False alerts: {score['false_alerted_near_miss_chains']} across "
                   f"{score['near_miss_chains']} near-miss chains")
         return
     try:

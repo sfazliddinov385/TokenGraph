@@ -96,9 +96,11 @@ def score_findings(seed: int, total_events: int, expected: set[Evidence], findin
 def benchmark(seed: int) -> dict:
     capture, expected = generate(seed)
     score = score_findings(seed, len(capture.events), expected, hunt(capture))
-    # Every scripted chain has exactly one grant. Chains that are not planted attacks are the
-    # near misses that could fool the rule. Lone background clicks can never trigger it.
-    chains = sum(1 for event in capture.events if event.kind == "grant")
-    score["near_miss_chains"] = chains - len(expected)
-    score["false_alerts_per_near_miss_chain"] = len(score["false_alert_rule_ids"]) / score["near_miss_chains"]
+    # Each generated workflow ends with one rule. A bad evidence match on a planted
+    # attack is scored separately from a benign workflow that raised an alert.
+    workflow_ids = {event.event_id for event in capture.events if isinstance(event, InboxRule)}
+    benign_workflows = workflow_ids - {rule_id for _, _, rule_id in expected}
+    false_workflows = benign_workflows.intersection(score["false_alert_rule_ids"])
+    score["near_miss_chains"] = len(benign_workflows)
+    score["false_alerted_near_miss_chains"] = len(false_workflows)
     return score

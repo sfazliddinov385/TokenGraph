@@ -1,0 +1,8 @@
+// Read-only count across the native mailbox inputs and the existing replay table.
+let counts = union isfuzzy=true withsource=T OfficeActivity, AuditLogs, TokenGraphMailbox_CL
+| where TimeGenerated >= ago(30d)
+| summarize Rows=count() by T;
+datatable(T:string)["OfficeActivity","AuditLogs","TokenGraphMailbox_CL"]
+| join kind=leftouter counts on T
+| project Source=T, VisibleRows=coalesce(Rows, tolong(0))
+| order by Source asc
