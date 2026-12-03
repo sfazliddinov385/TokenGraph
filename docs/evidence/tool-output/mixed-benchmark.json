@@ -1,0 +1,82 @@
+{
+  "seed": 42,
+  "days": 30,
+  "input_records": 56762,
+  "benign_records": 56711,
+  "input_by_stream": {
+    "mailbox": 50973,
+    "signins": 1204,
+    "revocation_and_resource": 1209,
+    "device": 1205,
+    "identity_activity": 2171
+  },
+  "rules": {
+    "A/mailbox": {
+      "correct": 10,
+      "expected": 10,
+      "missed_evidence": [],
+      "false_evidence": [
+        [
+          "E030583",
+          "E030584",
+          "E030585"
+        ]
+      ]
+    },
+    "B/session_split": {
+      "correct": 1,
+      "expected": 1,
+      "missed_evidence": [],
+      "false_evidence": []
+    },
+    "B/device_code": {
+      "correct": 1,
+      "expected": 1,
+      "missed_evidence": [],
+      "false_evidence": []
+    },
+    "B/app_credential": {
+      "correct": 1,
+      "expected": 1,
+      "missed_evidence": [],
+      "false_evidence": []
+    },
+    "B/oauth_grant": {
+      "correct": 1,
+      "expected": 1,
+      "missed_evidence": [],
+      "false_evidence": []
+    },
+    "C/post_revocation": {
+      "correct": 1,
+      "expected": 1,
+      "missed_evidence": [],
+      "false_evidence": []
+    },
+    "C/download_burst": {
+      "correct": 1,
+      "expected": 1,
+      "missed_evidence": [],
+      "false_evidence": []
+    },
+    "C/first_party_refresh": {
+      "correct": 1,
+      "expected": 1,
+      "missed_evidence": [],
+      "false_evidence": []
+    },
+    "D/hybrid_device": {
+      "correct": 1,
+      "expected": 1,
+      "missed_evidence": [],
+      "false_evidence": []
+    }
+  },
+  "correct": 18,
+  "expected": 18,
+  "false_alerts": 1,
+  "precision": 0.9473684210526315,
+  "recall": 1.0,
+  "false_alerts_per_10000_benign": 0.1763326338805523,
+  "passed": true
+}

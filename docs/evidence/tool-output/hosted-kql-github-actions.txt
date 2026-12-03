@@ -1,0 +1,2 @@
+2026-12-03T19:05:14.8996244Z fixture: 5 matching findings
+2026-12-03T19:05:14.8997278Z approved changes and repeated file: 0 matching findings

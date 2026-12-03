@@ -1,0 +1,15 @@
+{
+  "days": 30,
+  "seed": 42,
+  "total_events": 50973,
+  "benign_events": 50943,
+  "planted_incidents": 10,
+  "confirmed_findings": 10,
+  "false_alert_rule_ids": [
+    "E030585"
+  ],
+  "missed_rule_ids": [],
+  "precision": 0.9090909090909091,
+  "recall": 1.0,
+  "false_alerts_per_10000_benign_events": 0.1962978230571423
+}

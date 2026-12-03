@@ -1,0 +1,56 @@
+[
+  {
+    "rule": "app_credential",
+    "account": "alex@northwind.example",
+    "session": "S-CLIENT",
+    "app": "lab-office-client",
+    "evidence": [
+      "KEY-1"
+    ]
+  },
+  {
+    "rule": "device_code",
+    "account": "alex@northwind.example",
+    "session": "S-DEVICE",
+    "app": "lab-office-client",
+    "evidence": [
+      "DC-1"
+    ]
+  },
+  {
+    "rule": "download_burst",
+    "account": "alex@northwind.example",
+    "session": "S-CLIENT",
+    "app": "lab-office-client",
+    "evidence": [
+      "DL-1",
+      "DL-2",
+      "DL-3",
+      "DL-4",
+      "DL-5"
+    ]
+  },
+  {
+    "rule": "first_party_refresh",
+    "account": "alex@northwind.example",
+    "session": "S-CLIENT",
+    "app": "lab-office-client",
+    "evidence": [
+      "RT-1",
+      "DL-1",
+      "DL-2",
+      "DL-3",
+      "DL-4",
+      "DL-5"
+    ]
+  },
+  {
+    "rule": "oauth_grant",
+    "account": "alex@northwind.example",
+    "session": "S-CLIENT",
+    "app": "lab-office-client",
+    "evidence": [
+      "GR-1"
+    ]
+  }
+]

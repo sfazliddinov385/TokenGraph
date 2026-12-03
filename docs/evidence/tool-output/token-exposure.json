@@ -1,0 +1,44 @@
+{
+  "account": "alex@northwind.example",
+  "session": "SESSION-C",
+  "revocation_event": "REVOKE-C",
+  "revoked_at": "2026-11-19T11:00:00Z",
+  "windows": [
+    {
+      "token_id": "TOKEN-GRAPH-C",
+      "audience": "Microsoft Graph",
+      "issued_event": "ISSUE-C1",
+      "mode": "expiry",
+      "window_seconds": 3600.0,
+      "ends_at": "2026-11-19T12:00:00Z",
+      "basis": "token expiry",
+      "enforcement_event": null
+    },
+    {
+      "token_id": "TOKEN-MAIL-C",
+      "audience": "Exchange",
+      "issued_event": "ISSUE-C2",
+      "mode": "cae",
+      "window_seconds": 30.0,
+      "ends_at": "2026-11-19T11:00:30Z",
+      "basis": "resource enforcement",
+      "enforcement_event": "ACK-C"
+    }
+  ],
+  "alerts": [
+    {
+      "severity": "critical",
+      "event_id": "REQ-C2",
+      "correlation_id": "CORR-C2",
+      "time": "2026-11-19T11:18:00Z",
+      "seconds_after_revocation": 1080.0,
+      "token_id": "TOKEN-GRAPH-C",
+      "issuance_event": "ISSUE-C1",
+      "audience": "Microsoft Graph",
+      "audience_matches": true,
+      "operation": "Download file",
+      "status": 200,
+      "inside_modeled_window": true
+    }
+  ]
+}

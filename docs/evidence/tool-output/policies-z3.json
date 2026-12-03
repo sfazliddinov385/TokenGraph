@@ -1,0 +1,64 @@
+[
+  {
+    "snapshot": "before.json",
+    "engine": "finite model + Z3",
+    "checks": [
+      {
+        "requirement": "Finance app requires phishing-resistant MFA",
+        "status": "gap",
+        "profile_counts": {
+          "covered": 0,
+          "gap": 3,
+          "blocked": 0
+        },
+        "policy_ids": [
+          "CA-FIN"
+        ],
+        "recommended_change": "Require the built-in phishing-resistant MFA strength for the finance app."
+      },
+      {
+        "requirement": "Security-info registration requires MFA",
+        "status": "gap",
+        "profile_counts": {
+          "covered": 0,
+          "gap": 3,
+          "blocked": 0
+        },
+        "policy_ids": [],
+        "recommended_change": "Require MFA on the security-info registration user action."
+      }
+    ]
+  },
+  {
+    "snapshot": "after.json",
+    "engine": "finite model + Z3",
+    "checks": [
+      {
+        "requirement": "Finance app requires phishing-resistant MFA",
+        "status": "covered",
+        "profile_counts": {
+          "covered": 3,
+          "gap": 0,
+          "blocked": 0
+        },
+        "policy_ids": [
+          "CA-FIN"
+        ],
+        "recommended_change": null
+      },
+      {
+        "requirement": "Security-info registration requires MFA",
+        "status": "covered",
+        "profile_counts": {
+          "covered": 3,
+          "gap": 0,
+          "blocked": 0
+        },
+        "policy_ids": [
+          "CA-REG"
+        ],
+        "recommended_change": null
+      }
+    ]
+  }
+]

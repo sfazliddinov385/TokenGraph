@@ -1,0 +1,15 @@
+2026-12-03T19:05:20.6065043Z PASS: 7/7
+
+2026-12-03T19:05:46.4153136Z Simulated containment cases: 1
+2026-12-03T19:05:46.4153463Z 
+2026-12-03T19:05:46.4153607Z alex@northwind.example | Session S-B
+2026-12-03T19:05:46.4154021Z Entry points before cleanup: 4
+2026-12-03T19:05:46.4154279Z After session revocation alone: 3
+2026-12-03T19:05:46.4154551Z After the proposed actions receive approval: 0
+2026-12-03T19:05:46.4155005Z   review | revoke_session | alex@northwind.example / S-B [SIGN-B2]
+2026-12-03T19:05:46.4155447Z   review | remove_device | alex@northwind.example / DEVICE-B [AUD-B1]
+2026-12-03T19:05:46.4155816Z   review | remove_mfa | alex@northwind.example / FACTOR-B [AUD-B2]
+2026-12-03T19:05:46.4156209Z   review | remove_app_secret | operations-sync / KEY-B [AUD-B3]
+2026-12-03T19:05:46.4156553Z Modeled users retaining access to operations-sync: 120/120
+2026-12-03T19:05:46.4156861Z Delete app: block | Lock account: block
+2026-12-03T19:05:46.4157298Z Policy engine: local + OPA

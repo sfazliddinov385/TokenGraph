@@ -1,0 +1,173 @@
+[
+  {
+    "snapshot": "extended-before.json",
+    "engine": "finite model + Z3",
+    "checks": [
+      {
+        "requirement": "Finance browser access requires phishing-resistant MFA",
+        "status": "gap",
+        "solver": "sat",
+        "counterexample": {
+          "platform": "windows",
+          "group": "staff",
+          "client": "browser",
+          "flow": "normal",
+          "controls": {
+            "mfa": true,
+            "phishing_resistant_mfa": false,
+            "compliantDevice": false,
+            "bound": false
+          },
+          "applicable_policy_ids": [
+            "CA-FIN"
+          ]
+        },
+        "policy_ids": [
+          "CA-FIN"
+        ],
+        "recommended_change": "Require phishing-resistant MFA for finance browser access."
+      },
+      {
+        "requirement": "Security-info registration requires MFA",
+        "status": "gap",
+        "solver": "sat",
+        "counterexample": {
+          "platform": "windows",
+          "group": "staff",
+          "client": "browser",
+          "flow": "normal",
+          "controls": {
+            "mfa": false,
+            "phishing_resistant_mfa": false,
+            "compliantDevice": false,
+            "bound": false
+          },
+          "applicable_policy_ids": []
+        },
+        "policy_ids": [],
+        "recommended_change": "Enable the MFA policy for security-info registration."
+      },
+      {
+        "requirement": "Records browser access requires MFA in both employee groups",
+        "status": "gap",
+        "solver": "sat",
+        "counterexample": {
+          "platform": "windows",
+          "group": "pilot",
+          "client": "browser",
+          "flow": "normal",
+          "controls": {
+            "mfa": false,
+            "phishing_resistant_mfa": false,
+            "compliantDevice": false,
+            "bound": false
+          },
+          "applicable_policy_ids": []
+        },
+        "policy_ids": [
+          "CA-RECORDS"
+        ],
+        "recommended_change": "Cover the pilot group in the records MFA policy."
+      },
+      {
+        "requirement": "Device-code access to finance is blocked",
+        "status": "gap",
+        "solver": "sat",
+        "counterexample": {
+          "platform": "windows",
+          "group": "staff",
+          "client": "mobileAppsAndDesktopClients",
+          "flow": "deviceCodeFlow",
+          "controls": {
+            "mfa": true,
+            "phishing_resistant_mfa": true,
+            "compliantDevice": false,
+            "bound": false
+          },
+          "applicable_policy_ids": []
+        },
+        "policy_ids": [],
+        "recommended_change": "Enable the finance device-code block policy."
+      },
+      {
+        "requirement": "Native records access requires a protected token or is blocked",
+        "status": "gap",
+        "solver": "sat",
+        "counterexample": {
+          "platform": "macOS",
+          "group": "staff",
+          "client": "mobileAppsAndDesktopClients",
+          "flow": "normal",
+          "controls": {
+            "mfa": true,
+            "phishing_resistant_mfa": true,
+            "compliantDevice": false,
+            "bound": false
+          },
+          "applicable_policy_ids": []
+        },
+        "policy_ids": [
+          "CA-BIND"
+        ],
+        "recommended_change": "Require protected sessions on the supported profile and block unsupported native profiles."
+      }
+    ]
+  },
+  {
+    "snapshot": "extended-after.json",
+    "engine": "finite model + Z3",
+    "checks": [
+      {
+        "requirement": "Finance browser access requires phishing-resistant MFA",
+        "status": "covered",
+        "solver": "unsat",
+        "counterexample": null,
+        "policy_ids": [
+          "CA-FIN"
+        ],
+        "recommended_change": null
+      },
+      {
+        "requirement": "Security-info registration requires MFA",
+        "status": "covered",
+        "solver": "unsat",
+        "counterexample": null,
+        "policy_ids": [
+          "CA-REG"
+        ],
+        "recommended_change": null
+      },
+      {
+        "requirement": "Records browser access requires MFA in both employee groups",
+        "status": "covered",
+        "solver": "unsat",
+        "counterexample": null,
+        "policy_ids": [
+          "CA-RECORDS"
+        ],
+        "recommended_change": null
+      },
+      {
+        "requirement": "Device-code access to finance is blocked",
+        "status": "covered",
+        "solver": "unsat",
+        "counterexample": null,
+        "policy_ids": [
+          "CA-DEVICE"
+        ],
+        "recommended_change": null
+      },
+      {
+        "requirement": "Native records access requires a protected token or is blocked",
+        "status": "covered",
+        "solver": "unsat",
+        "counterexample": null,
+        "policy_ids": [
+          "CA-BIND",
+          "CA-NATIVE"
+        ],
+        "recommended_change": null
+      }
+    ]
+  }
+]

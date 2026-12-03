@@ -4,6 +4,8 @@ TokenGraph is a tool for investigating suspicious activity in Microsoft accounts
 
 The tool runs on a local computer with sample data. It also estimates who would lose access if an analyst removed a device, a sign-in method, or an app credential. Cleanup commands run as simulations.
 
+**[See the four Azure investigations, policy results, and incident reports](docs/investigation-evidence.md)**
+
 <a id="see-the-azure-investigation"></a>
 <a id="investigate-a-shared-app-in-azure"></a>
 
@@ -23,10 +25,10 @@ Signing Alex out left all three in place. In the simulation, removing them close
 
 | Case | What the records show |
 |---|---|
-| A. Mailbox forwarding | One account clicks a phishing link, grants an app email permissions, then creates a rule that forwards mail outside the organization. |
-| B. Shared app | One suspicious session adds three ways back in. The analyst can check which credential the app’s users actually depend on. |
-| C. Access after sign-out | A file download succeeds 18 minutes after sign-out because an app still holds a valid access token. |
-| D. Device sign-ins | The same account and device appear minutes apart, first on Windows inside the managed network and then on Linux outside it. The analyst has a reason to check who owns the device. |
+| [A. Mailbox forwarding](docs/investigation-evidence.md#a-mailbox-forwarding) | One account clicks a phishing link, grants an app email permissions, then creates a rule that forwards mail outside the organization. |
+| [B. Shared app](docs/investigation-evidence.md#b-shared-app) | One suspicious session adds three ways back in. The analyst can check which credential the app’s users actually depend on. |
+| [C. Access after sign-out](docs/investigation-evidence.md#c-download-after-sign-out) | A file download succeeds 18 minutes after sign-out because an app still holds a valid access token. |
+| [D. Device sign-ins](docs/investigation-evidence.md#d-windows-and-cloud-sign-ins) | The same account and device appear minutes apart, first on Windows inside the managed network and then on Linux outside it. The analyst has a reason to check who owns the device. |
 
 <a id="run-the-demo-on-windows"></a>
 <a id="run-the-local-scenarios"></a>

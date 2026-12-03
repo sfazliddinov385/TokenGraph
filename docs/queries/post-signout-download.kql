@@ -1,0 +1,12 @@
+// TokenGraph case C | Source times in UTC from the stored replay
+let raw = TokenGraphReplay_CL | where RunId == "tokengraph-v3-bcd-01" and Scenario == "C";
+let revoked = raw | where SourceTable == "revocation" | project Account=tolower(tostring(Payload.account)), Session=tostring(Payload.session), RevokedUTC=todatetime(Payload["time"]), Revocation=EventId;
+let issued = raw | where SourceTable == "tokens" | project Account=tolower(tostring(Payload.account)), Session=tostring(Payload.session), Token=tostring(Payload.id), IssuedUTC=todatetime(Payload.issued), Issuance=EventId;
+let activity = raw | where SourceTable == "calls" and toint(Payload.status) between (200 .. 299) | project Token=tostring(Payload.token_id), ActivityUTC=todatetime(Payload["time"]), Operation=tostring(Payload.operation), Status=toint(Payload.status), Request=EventId, Correlation=tostring(Payload.correlation_id);
+revoked
+| join kind=inner issued on Account, Session
+| where IssuedUTC < RevokedUTC
+| join kind=inner activity on Token
+| where ActivityUTC > RevokedUTC
+| order by ActivityUTC asc
+| project DateUTC=format_datetime(RevokedUTC,"yyyy-MM-dd"), RevokedUTC=format_datetime(RevokedUTC,"HH:mm:ss"), FileTimeUTC=format_datetime(ActivityUTC,"HH:mm:ss"), MinutesAfter=datetime_diff("minute", ActivityUTC, RevokedUTC), Operation, Status, Revocation, Issuance, Request, Correlation

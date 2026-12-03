@@ -1,0 +1,16 @@
+// TokenGraph case D | Compare stored Windows and cloud records for the same account and device
+let raw = TokenGraphReplay_CL | where RunId == "tokengraph-v3-bcd-01" and Scenario == "D";
+let managed = toscalar(raw | where SourceTable == "settings" | project Payload.managed_networks);
+let host = raw | where SourceTable == "endpoint" and tostring(Payload.os_family) =~ "windows" and ipv4_is_in_any_range(tostring(Payload.ip), managed) | project Account=tolower(tostring(Payload.account)), Device=tolower(tostring(Payload.device)), HostTime=todatetime(Payload["time"]), HostEvent=EventId, HostOS=tostring(Payload.os_family);
+raw
+| where SourceTable == "cloud" and tostring(Payload.result) in~ ("0","success") and tostring(Payload.token_type) in~ ("primaryRefreshToken","primary refresh token")
+| where ipv4_is_in_any_range(tostring(Payload.ip), managed) == false and tostring(Payload.os_family) in~ ("linux","macos")
+| project Account=tolower(tostring(Payload.account)), Device=tolower(tostring(Payload.device)), CloudTime=todatetime(Payload["time"]), CloudEvent=EventId, CloudOS=tostring(Payload.os_family), Correlation=tostring(Payload.correlation_id)
+| where isnotempty(Device) and isnotempty(Account)
+| join kind=inner host on Account, Device
+| where CloudTime between ((HostTime - 10m) .. (HostTime + 10m))
+| extend Delta=abs((CloudTime-HostTime)/1s)
+| sort by CloudEvent asc, Delta asc, HostEvent asc
+| extend EvidenceRank=row_number(1, prev(CloudEvent) != CloudEvent)
+| where EvidenceRank == 1
+| project Device, HostOS, HostUTC=format_datetime(HostTime,"HH:mm:ss"), CloudOS, CloudUTC=format_datetime(CloudTime,"HH:mm:ss"), SecondsApart=tolong(Delta), HostEvent, CloudEvent, Correlation
