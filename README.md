@@ -1,8 +1,12 @@
 # TokenGraph
 
-TokenGraph is a tool for investigating suspicious activity in Microsoft accounts. It reads sign-in, email, app, and device logs and builds a timeline. An analyst can open each finding, check the records behind it, and test whether signing the user out would close every way back in.
+TokenGraph helps security analysts investigate suspicious activity in Microsoft accounts and decide what to remove during cleanup.
 
-TokenGraph runs locally. The sample cases let an analyst estimate who could lose access during cleanup. For a real Microsoft Entra app, TokenGraph can also read a saved audit event and verify exactly which credential was removed.
+**The problem.** Signing someone out can leave other ways into an account or app. If a suspicious session added a sign-in method or an app secret, an analyst needs to find it. Removing the wrong secret could interrupt a shared app.
+
+**The solution.** TokenGraph reads sign-in, email, app, and device logs and puts related events on one timeline. An analyst can follow a finding back to its source records, test a cleanup plan locally, and check a saved Microsoft Entra audit record to see exactly which credential was removed.
+
+**The impact.** In a live Entra lab, both app credentials worked before cleanup. After the investigator removed `REMOVE-2`, Entra rejected its next token request (HTTP 401). `KEEP-2` still signed in and read the app through Microsoft Graph (HTTP 200). In a separate simulation, targeted cleanup closed all three paths left after sign-out, and all 120 modeled users kept access to the shared app. [Live audit record and sign-in results](docs/azure-credential-investigation.md#what-changed-in-the-live-tenant) · [Simulated cleanup and user counts](docs/shared-app-walkthrough.md)
 
 **[See the four Azure investigations, policy results, and incident reports](docs/investigation-evidence.md)**
 
@@ -11,15 +15,11 @@ TokenGraph runs locally. The sample cases let an analyst estimate who could lose
 
 ## An example from Azure
 
-Alex’s session signed in from two networks four minutes apart. In Azure Log Analytics, TokenGraph linked that session to three changes. Someone registered a device, added a sign-in verification method, and created a secret that a shared app could use to sign in.
-
-Signing Alex out left all three in place. In the simulation, removing them closed the remaining access paths. All 120 modeled users kept access to the app because they used a different secret.
+In the replay, Alex’s session appeared on two networks four minutes apart. The Azure Log Analytics query linked that session to a new device, a new sign-in verification method, and a new secret for a shared app. Each row below points to the audit record for one change.
 
 [![Azure Log Analytics shows the three changes linked to session S-B.](docs/evidence/04-azure-session-detection.png)](docs/evidence/04-azure-session-detection.png)
 
 **Try it.** Open the Azure Data Explorer query, sign in with a Microsoft account if prompted, and select **Run**. On the `KEY-B` row, open `UsersByCredential`. The sample lists zero users on the added secret (`KEY-B`) and 120 on the original (`KEY-PROD`). [Open the query in Azure](https://help.kusto.windows.net/Samples?web=1&autorun=false&querysrc=https%3A%2F%2Fraw.githubusercontent.com%2Fsfazliddinov385%2FTokenGraph-V3%2Fmain%2Fdocs%2Fqueries%2Fshared-app.kql) · [Read the KQL](docs/queries/shared-app.kql)
-
-**Live Entra result.** In a separate Microsoft Entra lab, both app secrets worked before cleanup. After the investigator deleted `REMOVE-2`, its next token request failed (HTTP 401). `KEEP-2` still signed in and read the app through Microsoft Graph (HTTP 200). This tested the app’s credentials. The 120-user count is from the simulation. [See the audit log and before-and-after screenshots](docs/azure-credential-investigation.md#what-changed-in-the-live-tenant)
 
 **Check the live result yourself.** Run the same check on two saved Entra audit records. It confirms the deletion and shows why the earlier addition fails the check. You can run it without an Azure account. [Commands and audit records](docs/azure-credential-investigation.md#check-the-audit-records-yourself)
 
