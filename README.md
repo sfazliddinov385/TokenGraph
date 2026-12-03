@@ -25,6 +25,8 @@ To export an HTML investigation report with expandable evidence for each case:
 
 The four cases validate the local demo. The 30-day precision and false-alert figures below apply only to the mailbox detector. The Sentinel queries require a compatible workspace and source tables. The ServiceNow export is a draft ticket.
 
+The mailbox KQL also ran on Microsoft’s hosted Log Analytics demo workspace. It returned one finding for the bundled sample and zero when the forwarding address was changed to an internal domain. [Results and PowerShell steps](docs/scenario-a-validation.md)
+
 ## Run the demo on Windows
 
 From the project folder with Python 3.12 or newer and the project environment set up, run:
