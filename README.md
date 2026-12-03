@@ -1,4 +1,4 @@
-# TokenGraph V3
+# TokenGraph
 
 TokenGraph is a tool for investigating suspicious activity in Microsoft accounts. It reads sign-in, email, app, and device logs and builds a timeline. An analyst can open each finding, check the records behind it, and test whether signing the user out would close every way back in.
 
