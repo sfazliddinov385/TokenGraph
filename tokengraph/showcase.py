@@ -4,7 +4,8 @@ from pathlib import Path
 from html import escape
 import json
 
-from .ca_audit import FIXTURES, audit_snapshot
+from . import FIXTURES
+from .ca_audit import FIXTURES as CA_EXAMPLES, audit_snapshot
 from .containment import simulate
 from .detector import hunt
 from .events import Capture
@@ -18,18 +19,18 @@ ROOT = Path(__file__).parent
 
 
 def run() -> dict:
-    mailbox = hunt(Capture.read(ROOT / "scenario_a.json"))
-    identity = IdentityCapture.read(ROOT / "scenario_b.json")
+    mailbox = hunt(Capture.read(FIXTURES / "scenario_a.json"))
+    identity = IdentityCapture.read(FIXTURES / "scenario_b.json")
     sessions = investigate(identity)
-    exposure = ExposureCapture.read(ROOT / "scenario_c.json")
+    exposure = ExposureCapture.read(FIXTURES / "scenario_c.json")
     residual = analyze(exposure)
     return {
         "A": {"mailbox_findings": mailbox},
         "B": {"sessions": sessions, "simulations": [simulate(identity, case, None) for case in sessions]},
         "C": {"exposure": residual,
-              "delegation": trace(exposure, DelegationCapture.read(ROOT / "delegation_c.json"), residual)},
-        "D": {"hybrid_findings": correlate(HybridCapture.read(ROOT / "scenario_d.json")),
-              "policy_checks": [audit_snapshot(FIXTURES / name) for name in ("before.json", "after.json")]},
+              "delegation": trace(exposure, DelegationCapture.read(FIXTURES / "delegation_c.json"), residual)},
+        "D": {"hybrid_findings": correlate(HybridCapture.read(FIXTURES / "scenario_d.json")),
+              "policy_checks": [audit_snapshot(CA_EXAMPLES / name) for name in ("before.json", "after.json")]},
     }
 
 

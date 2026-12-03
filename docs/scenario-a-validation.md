@@ -1,6 +1,6 @@
 # Mailbox detector validation
 
-Microsoft’s hosted Azure Monitor Log Analytics demo workspace ran the TokenGraph mailbox query on December 3, 2026 (UTC). The query used the eight events in `tokengraph/scenario_a.json` as an inline table. This checks how the KQL runs on Microsoft’s service. Tenant log collection and the mapping into `TokenGraphMailbox_CL` require a separate workspace check.
+Microsoft’s hosted Azure Monitor Log Analytics demo workspace ran the TokenGraph mailbox query on December 3, 2026 (UTC). The query used the eight events in `tokengraph/fixtures/scenario_a.json` as an inline table. This checks how the KQL runs on Microsoft’s service. Tenant log collection and the mapping into `TokenGraphMailbox_CL` require a separate workspace check.
 
 | Run | Change to the eight events | Expected findings | Observed findings |
 |---|---|---:|---:|

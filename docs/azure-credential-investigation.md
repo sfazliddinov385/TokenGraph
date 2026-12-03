@@ -4,7 +4,7 @@ Can an investigator remove one app credential and keep the app working with anot
 
 ## What TokenGraph detected
 
-TokenGraph's KQL ran in Azure Log Analytics against the stored Scenario B replay. Two successful sign-ins used session `S-B` on different networks four minutes apart. The query joined the session to three later audit records. `AUD-B1` registered a device, `AUD-B2` added an MFA method, and `AUD-B3` added the app credential `KEY-B`. That last record prompted the live test below. [Detection rule](../tokengraph/queries/session_split.kql) · [Scenario B records](../tokengraph/scenario_b.json)
+TokenGraph's KQL ran in Azure Log Analytics against the stored Scenario B replay. Two successful sign-ins used session `S-B` on different networks four minutes apart. The query joined the session to three later audit records. `AUD-B1` registered a device, `AUD-B2` added an MFA method, and `AUD-B3` added the app credential `KEY-B`. That last record prompted the live test below. [Detection rule](../tokengraph/queries/session_split.kql) · [Scenario B records](../tokengraph/fixtures/scenario_b.json)
 
 ![Azure Log Analytics results linking session S-B to DEVICE-B, FACTOR-B and KEY-B](evidence/04-azure-session-detection.png)
 

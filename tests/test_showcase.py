@@ -1,12 +1,12 @@
 from datetime import timedelta
 from html.parser import HTMLParser
 import json
-from pathlib import Path
 import subprocess
 import sys
 
 import pytest
 
+from tokengraph import FIXTURES
 from tokengraph.exposure import ExposureCapture, analyze
 from tokengraph.hybrid import HybridCapture, correlate
 from tokengraph.lineage import DelegationCapture, trace
@@ -40,7 +40,7 @@ def test_all_four_scenarios_through_cli_and_report(tmp_path):
 
 @pytest.fixture
 def agent_data():
-    return ExposureCapture.read(ROOT / "scenario_c.json"), DelegationCapture.read(ROOT / "delegation_c.json")
+    return ExposureCapture.read(FIXTURES / "scenario_c.json"), DelegationCapture.read(FIXTURES / "delegation_c.json")
 
 
 @pytest.mark.parametrize("change", ["wrong_account", "failed_request", "early_issuance", "unrelated_event"])
@@ -71,13 +71,13 @@ def test_unknown_baseline_and_denied_api_access(agent_data):
     {"token_type":"other"}, {"result":"failure"}, {"ip":"203.0.113.10"}, {"os_family":"unknown"},
 ])
 def test_hybrid_near_misses(change):
-    raw = json.loads((ROOT / "scenario_d.json").read_bytes())
+    raw = json.loads((FIXTURES / "scenario_d.json").read_bytes())
     raw["cloud"][0].update(change)
     assert not correlate(HybridCapture.model_validate(raw))
 
 
 def test_hybrid_window_and_deduplication():
-    d = HybridCapture.read(ROOT / "scenario_d.json")
+    d = HybridCapture.read(FIXTURES / "scenario_d.json")
     d.cloud[0].time = d.endpoint[0].time + timedelta(minutes=10)
     d.cloud.append(d.cloud[0])
     finding, = correlate(d)

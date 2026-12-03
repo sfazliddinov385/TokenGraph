@@ -3,13 +3,13 @@ import json
 
 import pytest
 
+from tokengraph import FIXTURES
 from tokengraph.sessions import IdentityCapture, investigate, session_pairs
-from tokengraph.kql_sample import QUERY
 
 
 @pytest.fixture
 def capture():
-    return IdentityCapture.read(QUERY.parents[1] / "scenario_b.json")
+    return IdentityCapture.read(FIXTURES / "scenario_b.json")
 
 
 def test_scenario_b_graph_and_vpn_control(capture):

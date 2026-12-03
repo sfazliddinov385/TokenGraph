@@ -1,11 +1,11 @@
-from pathlib import Path
 
 import duckdb
 
+from . import FIXTURES
 from .events import Capture, Click, Grant, InboxRule
 
 
-QUERY = Path(__file__).with_name("phish_to_mailbox.sql")
+QUERY = FIXTURES / "phish_to_mailbox.sql"
 
 
 def hunt(capture: Capture) -> list[dict]:

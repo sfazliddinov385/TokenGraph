@@ -1,15 +1,15 @@
 from datetime import timedelta
 import json
-from pathlib import Path
 import subprocess
 import sys
 
 import pytest
 
+from tokengraph import FIXTURES
 from tokengraph.exposure import ExposureCapture, analyze
 
 
-SAMPLE = Path(__file__).resolve().parents[1] / "tokengraph" / "scenario_c.json"
+SAMPLE = FIXTURES / "scenario_c.json"
 
 
 @pytest.fixture
@@ -18,7 +18,7 @@ def capture():
 
 
 def test_scenario_c_cli():
-    run = subprocess.run([sys.executable, "-m", "tokengraph", "exposure", "--json"], cwd=SAMPLE.parents[1],
+    run = subprocess.run([sys.executable, "-m", "tokengraph", "exposure", "--json"], cwd=FIXTURES.parents[1],
                          capture_output=True, text=True, check=True)
     result = json.loads(run.stdout)
     assert result["revocation_event"] == "REVOKE-C"

@@ -110,9 +110,9 @@ def permits(policies, state, every, some):
 def coverage(path, require_z3=False):
     try:
         import z3
-    except ModuleNotFoundError:
+    except ModuleNotFoundError as exc:
         if require_z3:
-            raise ValueError("The extended proof requires z3-solver.")
+            raise ValueError("The extended proof requires z3-solver.") from exc
         z3 = None
     snapshot = CoverageSnapshot.model_validate_json(path.read_bytes())
     checks = []
@@ -125,7 +125,7 @@ def coverage(path, require_z3=False):
         reachable = False
         for ix, policies in enumerate(matched):
             for flags in product((False, True), repeat=len(FLAGS)):
-                state = dict(zip(FLAGS, flags), block=False)
+                state = dict(zip(FLAGS, flags, strict=True), block=False)
                 if state["phishing_resistant_mfa"] and not state["mfa"]:
                     continue
                 if permits(policies, state, all, any):

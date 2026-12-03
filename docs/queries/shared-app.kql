@@ -1,4 +1,4 @@
-// Scenario B from tokengraph/scenario_b.json. All input records are synthetic.
+// Scenario B from tokengraph/fixtures/scenario_b.json. All input records are synthetic.
 // Fixed capture times make the same investigation repeatable on any date.
 let trusted_asns = dynamic([64512, 64513]);
 let signins = datatable(Id:string, TimeGenerated:datetime, Account:string, SessionId:string, IPAddress:string, ASN:long, ResultType:string, Client:string)

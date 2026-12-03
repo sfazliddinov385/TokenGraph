@@ -1,8 +1,8 @@
 """Score the real detectors against mixed 30-day streams and independent evidence labels."""
 from datetime import timedelta
-from pathlib import Path
 from random import Random
 
+from . import FIXTURES
 from .benchmark import DAYS, START, USERS, generate
 from .detector import hunt
 from .exposure import AccessToken, Call, ExposureCapture, analyze
@@ -10,7 +10,6 @@ from .hybrid import CloudObservation, DeviceObservation, HybridCapture, correlat
 from .sessions import IdentityCapture, SignIn, session_pairs
 from .signals import Activity, BehaviorCapture, SAMPLE, detect
 
-ROOT = Path(__file__).parent
 
 # Exact source IDs from the planted fixtures. Only the scorer reads these labels.
 SUITE_TRUTH = {
@@ -29,9 +28,9 @@ GROUP = {"device_code": "B", "app_credential": "B", "oauth_grant": "B",
 
 def mixed_streams(seed):
     rng = Random(seed)
-    identity = IdentityCapture.read(ROOT / "scenario_b.json")
-    exposure = ExposureCapture.read(ROOT / "scenario_c.json")
-    hybrid = HybridCapture.read(ROOT / "scenario_d.json")
+    identity = IdentityCapture.read(FIXTURES / "scenario_b.json")
+    exposure = ExposureCapture.read(FIXTURES / "scenario_c.json")
+    hybrid = HybridCapture.read(FIXTURES / "scenario_d.json")
     activity = BehaviorCapture.read(SAMPLE)
     for day in range(DAYS):
         for index in range(20):

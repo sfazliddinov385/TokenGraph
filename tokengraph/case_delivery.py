@@ -1,14 +1,14 @@
 """Build four evidence-linked response packets from the bundled investigations."""
 import json
-from pathlib import Path
 
 import duckdb
 
-from .ca_audit import FIXTURES
+from . import FIXTURES
+from .ca_audit import FIXTURES as CA_EXAMPLES
 from .events import Capture
 from .handoff import PLAN, packet, save_packet
 from .policy_coverage import compare
-from .showcase import ROOT, run
+from .showcase import run
 
 
 COMMANDS = {
@@ -34,10 +34,10 @@ def dumps(value):
 
 
 def source_rows(case):
-    raw = json.loads((ROOT / f"scenario_{case.lower()}.json").read_bytes())
+    raw = json.loads((FIXTURES / f"scenario_{case.lower()}.json").read_bytes())
     groups = list(raw.values())
     if case == "C":
-        groups.extend(json.loads((ROOT / "delegation_c.json").read_bytes()).values())
+        groups.extend(json.loads((FIXTURES / "delegation_c.json").read_bytes()).values())
     index = {}
     for group in groups:
         for row in group if isinstance(group, list) else [group]:
@@ -48,7 +48,7 @@ def source_rows(case):
                     index.setdefault(row[key], []).append(row)
     if case == "D":
         for stage in ("before", "after"):
-            policies = json.loads((FIXTURES / f"extended-{stage}.json").read_bytes())
+            policies = json.loads((CA_EXAMPLES / f"extended-{stage}.json").read_bytes())
             for p in policies["value"]:
                 index[stage + "/" + p["id"]] = [p]
     return index
@@ -82,7 +82,7 @@ def make_case(case, result):
     notes, steps = [], []
     if case == "A":
         finding, = result["mailbox_findings"]
-        capture = Capture.read(ROOT/"scenario_a.json")
+        capture = Capture.read(FIXTURES / "scenario_a.json")
         original = packet(finding, {e.event_id:e for e in capture.events})
         title = "External mailbox forwarding"
         for step in json.loads(original["proposed-actions.json"]):
@@ -127,7 +127,7 @@ def make_case(case, result):
         notes.append((f"The same device {d['device']} appears on {d['endpoint_os']} and {d['cloud_os']} for {d['account']}. Confirm ownership and network history.",
                       [d["endpoint_event"],d["cloud_event"],d["correlation_id"]]))
         steps.append(action("disable_device",d["account"],d["device"],d["cloud_event"]))
-        for stage, report in zip(("before","after"),compare()):
+        for stage, report in zip(("before", "after"), compare(), strict=True):
             for check in report["checks"]:
                 refs = [stage+"/"+p for p in check["policy_ids"]]
                 # An unmatched policy can itself be the cause of a gap. Cite its snapshot.
@@ -143,7 +143,7 @@ def packet_files(case, result):
     sources = source_rows(case)
     if case == "D":
         for stage in ("before","after"):
-            sources[stage+"/snapshot"] = json.loads((FIXTURES/f"extended-{stage}.json").read_bytes())["value"]
+            sources[stage+"/snapshot"] = json.loads((CA_EXAMPLES / f"extended-{stage}.json").read_bytes())["value"]
     refs = sorted({ref for _, ids in notes for ref in ids} | {s["evidence_id"] for s in steps})
     if not refs or any(not r or r not in sources for r in refs):
         raise ValueError(f"Unverified evidence in case {case}")

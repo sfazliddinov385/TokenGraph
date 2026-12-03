@@ -4,6 +4,7 @@ import json
 from datetime import UTC
 from pathlib import Path
 
+from . import FIXTURES
 from .events import Capture
 
 
@@ -11,7 +12,7 @@ QUERY = Path(__file__).with_name("queries") / "phish_to_token.kql"
 
 
 def scenario_query() -> str:
-    capture = Capture.read(Path(__file__).with_name("scenario_a.json"))
+    capture = Capture.read(FIXTURES / "scenario_a.json")
     rows = []
     for event in capture.events:
         when = event.time.astimezone(UTC).isoformat()

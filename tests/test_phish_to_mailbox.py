@@ -1,21 +1,21 @@
 import json
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 
+from tokengraph import FIXTURES
 from tokengraph.detector import hunt
 from tokengraph.events import Capture
 
 
-SAMPLE = Path(__file__).resolve().parents[1] / "tokengraph" / "scenario_a.json"
+SAMPLE = FIXTURES / "scenario_a.json"
 
 
 def test_demo_includes_only_matched_evidence():
     run = subprocess.run(
         [sys.executable, "-m", "tokengraph", "demo", "--json"],
-        check=True, capture_output=True, text=True, cwd=SAMPLE.parents[1],
+        check=True, capture_output=True, text=True, cwd=FIXTURES.parents[1],
     )
     finding, = json.loads(run.stdout)
     assert (finding["click_id"], finding["grant_id"], finding["rule_id"]) == (

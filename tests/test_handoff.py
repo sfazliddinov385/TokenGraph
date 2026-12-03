@@ -1,17 +1,17 @@
 import json
-from pathlib import Path
 import shutil
 import subprocess
 
 import pytest
 
+from tokengraph import FIXTURES
 from tokengraph.detector import hunt
 from tokengraph.events import Capture
 from tokengraph.handoff import PLAN, evidence, export_cases
 from tokengraph.kql_sample import QUERY, scenario_query
 
 
-SAMPLE = PLAN.with_name("scenario_a.json")
+SAMPLE = FIXTURES / "scenario_a.json"
 
 
 def test_incident_packet_has_verified_evidence_and_is_repeatable(tmp_path):

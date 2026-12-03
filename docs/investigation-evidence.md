@@ -27,15 +27,15 @@ Two sign-ins used the same session four minutes apart. TokenGraph linked the ses
 
 ## C. Download after sign-out
 
-On November 19 in the recorded timeline, Alex’s session was revoked at **11:00 UTC**. Microsoft Graph accepted a file download at **11:18 UTC** using a token issued before sign-out. Azure returned the revocation, issuance and request IDs together with HTTP 200. The denied mailbox request and another user’s successful request both fell outside the matching rule. [Workspace query](queries/post-signout-download.kql) · [Source records](../tokengraph/scenario_c.json)
+On November 19 in the recorded timeline, Alex’s session was revoked at **11:00 UTC**. Microsoft Graph accepted a file download at **11:18 UTC** using a token issued before sign-out. Azure returned the revocation, issuance and request IDs together with HTTP 200. The denied mailbox request and another user’s successful request both fell outside the matching rule. [Workspace query](queries/post-signout-download.kql) · [Source records](../tokengraph/fixtures/scenario_c.json)
 
 ![Azure result shows 11:00, 11:18, Download file, HTTP 200, and the three records that matched.](evidence/post-signout-download.jpg)
 
-The incident report traces the token from Alex through `records-agent` and the records service to Graph. It identifies `Sites.Read.All` as a permission outside the baseline. A separate request to the wrong service returned 403. The exposure calculation gives Graph 60 minutes until token expiry and Exchange 30 seconds until it acknowledged revocation. [Incident report](evidence/case-reports/delegated-access.md) · [Delegation records](../tokengraph/delegation_c.json) · [Exposure calculation](evidence/tool-output/token-exposure.json)
+The incident report traces the token from Alex through `records-agent` and the records service to Graph. It identifies `Sites.Read.All` as a permission outside the baseline. A separate request to the wrong service returned 403. The exposure calculation gives Graph 60 minutes until token expiry and Exchange 30 seconds until it acknowledged revocation. [Incident report](evidence/case-reports/delegated-access.md) · [Delegation records](../tokengraph/fixtures/delegation_c.json) · [Exposure calculation](evidence/tool-output/token-exposure.json)
 
 ## D. Windows and cloud sign-ins
 
-The Windows record placed `DEV-FIN-04` on a managed network at **14:00 UTC**. Three minutes later a successful cloud sign-in reported Linux on an outside network for the same account and device ID. The investigator can follow `WAM-D1`, `CLOUD-D1`, and `CORR-D1` back to the records. The finding calls for checking device ownership and network history. These records alone cannot establish how the token was obtained. [Workspace query](queries/device-signins.kql) · [Source records](../tokengraph/scenario_d.json) · [Incident report](evidence/case-reports/device.md)
+The Windows record placed `DEV-FIN-04` on a managed network at **14:00 UTC**. Three minutes later a successful cloud sign-in reported Linux on an outside network for the same account and device ID. The investigator can follow `WAM-D1`, `CLOUD-D1`, and `CORR-D1` back to the records. The finding calls for checking device ownership and network history. These records alone cannot establish how the token was obtained. [Workspace query](queries/device-signins.kql) · [Source records](../tokengraph/fixtures/scenario_d.json) · [Incident report](evidence/case-reports/device.md)
 
 ![Azure joins the Windows record at 14:00 and Linux record at 14:03 for dev-fin-04.](evidence/device-signins.jpg)
 
@@ -53,6 +53,6 @@ The workspace queries above read `TokenGraphMailbox_CL` or `TokenGraphReplay_CL`
 
 ## Incident reports and tickets
 
-TokenGraph exported four incident packets. Each contains the source evidence, a short report, a ticket in JSON, proposed actions, and PowerShell for review. The runner submitted all four tickets to a **local ServiceNow-compatible test server**. Each submission returned HTTP 201 and each readback returned HTTP 200. [Four delivery receipts](evidence/tool-output/ticket-receipts.json) · [Download all four packets](evidence/case-packets.zip) · [GitHub Actions handoff step](https://github.com/sfazliddinov385/TokenGraph-V3/actions/runs/47180999938/job/144519923178#step:12:1)
+TokenGraph exported four incident packets. Each contains the source evidence, a short report, a ticket in JSON, proposed actions, and PowerShell for review. The runner submitted all four tickets to a **local ServiceNow-compatible test server**. Each submission returned HTTP 201 and each readback returned HTTP 200. [Four delivery receipts](evidence/tool-output/ticket-receipts.json) · [Read all four case reports](evidence/case-reports) · [GitHub Actions handoff step](https://github.com/sfazliddinov385/TokenGraph-V3/actions/runs/47180999938/job/144519923178#step:12:1)
 
 The Python suite passed 88 tests on Ubuntu. The Windows run passed 86 and skipped two. [Ubuntu results](https://github.com/sfazliddinov385/TokenGraph-V3/actions/runs/47180999938/job/144519923178#step:7:1) · [Windows results](https://github.com/sfazliddinov385/TokenGraph-V3/actions/runs/47180999938/job/144519922956#step:5:1) · [Setup and commands](../README.md#run-it-on-windows)

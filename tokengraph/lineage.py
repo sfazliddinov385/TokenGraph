@@ -88,13 +88,13 @@ def trace(capture: ExposureCapture, delegated: DelegationCapture, exposure: dict
         path = [("account", grant.account), ("session", grant.session), ("agent", grant.agent),
                 ("MCP", req.resource), ("token", tok.id), ("API", tok.audience)]
         graph = nx.DiGraph()
-        for src, dst, ref in zip(path, path[1:], [grant.id, grant.id, req.id, issue.id, tok.issuance_event]):
+        for src, dst, ref in zip(path[:-1], path[1:], [grant.id, grant.id, req.id, issue.id, tok.issuance_event], strict=True):
             graph.add_edge(src, dst, evidence=ref)
         observed = [a["event_id"] for a in exposure["alerts"] if a["token_id"] == tok.id and a["audience_matches"]]
         base = baselines.get((grant.account, grant.agent, tok.audience))
         window = windows.get(tok.id)
         nodes = nx.shortest_path(graph, path[0], path[-1])
-        chains.append({"nodes": nodes, "edge_evidence": [graph[a][b]["evidence"] for a, b in zip(nodes, nodes[1:])],
+        chains.append({"nodes": nodes, "edge_evidence": [graph[a][b]["evidence"] for a, b in zip(nodes[:-1], nodes[1:], strict=True)],
                        "scope_baseline_id": base.id if base else None,
                        "scopes_outside_baseline": sorted(issue.scopes - base.scopes) if base else None,
                        "modeled_seconds_after_revocation": window["window_seconds"] if window else None,

@@ -6,3 +6,7 @@ build/
 dist/
 work/
 outputs/
+.coverage
+.coverage.*
+.ruff_cache/
+docs/evidence/case-packets.zip

@@ -2,6 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
+from . import FIXTURES
 from .benchmark import DEFAULT_SEED, benchmark
 from .detector import hunt
 from .events import Capture
@@ -21,17 +22,17 @@ def main() -> None:
     demo = commands.add_parser("demo", help="Run the bundled synthetic case.")
     demo.add_argument("--all", action="store_true", help="Run all four local scenarios.")
     demo.add_argument("--html", type=Path, help="Export the four-scenario report to a new HTML file (requires --all).")
-    demo.set_defaults(path=Path(__file__).with_name("scenario_a.json"))
+    demo.set_defaults(path=FIXTURES / "scenario_a.json")
     custom = commands.add_parser("hunt", help="Analyze a normalized JSON capture.")
     custom.add_argument("path", type=Path)
     report = commands.add_parser("report", help="Write evidence, a ServiceNow ticket draft, and a review plan.")
-    report.add_argument("path", type=Path, nargs="?", default=Path(__file__).with_name("scenario_a.json"))
+    report.add_argument("path", type=Path, nargs="?", default=FIXTURES / "scenario_a.json")
     report.add_argument("--out", type=Path, default=Path("outputs/cases"))
     commands.add_parser("kql-demo", help="Print the Sentinel query with the eight sample events embedded.")
     sessions = commands.add_parser("sessions", help="Find suspicious sessions and trace related directory changes.")
-    sessions.add_argument("path", type=Path, nargs="?", default=Path(__file__).with_name("scenario_b.json"))
+    sessions.add_argument("path", type=Path, nargs="?", default=FIXTURES / "scenario_b.json")
     contain = commands.add_parser("contain", help="Dry-run session revocation and targeted credential cleanup.")
-    contain.add_argument("path", type=Path, nargs="?", default=Path(__file__).with_name("scenario_b.json"))
+    contain.add_argument("path", type=Path, nargs="?", default=FIXTURES / "scenario_b.json")
     contain.add_argument("--require-opa", action="store_true", help="Require an independent OPA policy check.")
     audit = commands.add_parser("audit-ca", help="Check the baseline and corrected sample access policies.")
     audit.add_argument("path", type=Path, nargs="?", help="Check one compatible local policy snapshot.")
@@ -40,12 +41,12 @@ def main() -> None:
     bench.add_argument("--seed", type=int, default=DEFAULT_SEED, help="Reproduce a generated capture.")
     bench.add_argument("--all", action="store_true", help="Score all scenarios plus the identity activity rules.")
     signals = commands.add_parser("signals", help="Detect device-code, OAuth, credential and download activity.")
-    signals.add_argument("path", nargs="?", type=Path, default=Path(__file__).with_name("behavior_sample.json"))
+    signals.add_argument("path", nargs="?", type=Path, default=FIXTURES / "behavior_sample.json")
     audit.add_argument("--extended", action="store_true", help="Include group, authentication flow and token protection checks.")
     report.add_argument("--all", action="store_true", help="Export the four bundled incident packets.")
     report.add_argument("--deliver-local", action="store_true", help="Deliver the four packets to a temporary local SIR mock.")
     exposure = commands.add_parser("exposure", help="Check token use after a simulated session revocation.")
-    exposure.add_argument("path", type=Path, nargs="?", default=Path(__file__).with_name("scenario_c.json"))
+    exposure.add_argument("path", type=Path, nargs="?", default=FIXTURES / "scenario_c.json")
     for command in (demo, custom, bench, sessions, contain, audit, exposure, signals, verify):
         command.add_argument("--json", action="store_true", help="Print the result as JSON.")
     args = parser.parse_args()
@@ -90,7 +91,7 @@ def main() -> None:
         if args.command == "report" and args.deliver_local and not args.all:
             parser.error("--deliver-local requires report --all")
         if args.command == "report" and args.all:
-            if args.path != Path(__file__).with_name("scenario_a.json"):
+            if args.path != FIXTURES / "scenario_a.json":
                 parser.error("report --all uses the bundled scenarios and takes no capture path")
             from .case_delivery import export_suite
             print(json.dumps(export_suite(args.out, args.deliver_local), indent=2))
@@ -106,7 +107,7 @@ def main() -> None:
                         out.write(content)
                 except FileExistsError:
                     if args.html.read_bytes() != content:
-                        raise ValueError("The report path already contains a different file. Choose a new path.")
+                        raise ValueError("The report path already contains a different file. Choose a new path.") from None
             print(json.dumps(result, indent=2) if args.json else summary(result))
             return
         if args.command == "exposure":
@@ -115,12 +116,12 @@ def main() -> None:
             print(json.dumps(result, indent=2) if args.json else summary(result))
             return
         if args.command == "audit-ca":
-            from .ca_audit import FIXTURES, audit_snapshot, display
+            from .ca_audit import FIXTURES as CA_EXAMPLES, audit_snapshot, display
             if args.extended:
                 from .policy_coverage import compare
                 print(display(compare(args.path, args.require_z3), args.json))
                 return
-            paths = [args.path] if args.path else [FIXTURES / "before.json", FIXTURES / "after.json"]
+            paths = [args.path] if args.path else [CA_EXAMPLES / "before.json", CA_EXAMPLES / "after.json"]
             print(display([audit_snapshot(path, args.require_z3) for path in paths], args.json))
             return
         if args.command == "contain":

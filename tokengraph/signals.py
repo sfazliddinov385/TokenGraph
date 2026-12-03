@@ -5,11 +5,12 @@ from typing import Literal
 import duckdb
 from pydantic import AwareDatetime, Field, model_validator
 
+from . import FIXTURES
 from .events import Identifier, Mailbox
 from .exposure import by_id
 from .sessions import Record
 
-SAMPLE = Path(__file__).with_name("behavior_sample.json")
+SAMPLE = FIXTURES / "behavior_sample.json"
 
 
 class Activity(Record):
@@ -63,5 +64,5 @@ def detect(capture: BehaviorCapture) -> list[dict]:
             )[]) AS input(a)
         """,
                    [baseline.trusted_asns, baseline.first_party_apps, baseline.approved_change_ids, rows])
-        columns = db.execute(Path(__file__).with_name("behavior.sql").read_text(encoding="utf-8"))
-        return [dict(zip(("rule", "account", "session", "app", "evidence"), row)) for row in columns.fetchall()]
+        columns = db.execute((FIXTURES / "behavior.sql").read_text(encoding="utf-8"))
+        return [dict(zip(("rule", "account", "session", "app", "evidence"), row, strict=True)) for row in columns.fetchall()]

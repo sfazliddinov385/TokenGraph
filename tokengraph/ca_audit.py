@@ -107,7 +107,7 @@ class Snapshot(Model):
 def finite_check(grants, required):
     allowed = False
     for flags in product((False, True), repeat=len(CONTROLS)):
-        state = dict(zip(CONTROLS, flags), block=False)
+        state = dict(zip(CONTROLS, flags, strict=True), block=False)
         if state["phishing_resistant_mfa"] and not state["mfa"]:
             continue
         if all((all if g.operator == "AND" else any)(state[name] for name in g.controls()) for g in grants):

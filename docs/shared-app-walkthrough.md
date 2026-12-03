@@ -8,7 +8,7 @@ The [Azure investigation](azure-credential-investigation.md) shows the suspiciou
 | Revoke the session | 3 | 120 of 120 |
 | Also remove the flagged device, MFA method, and app credential after review | 0 | 120 of 120 |
 
-The usage snapshot `SNAP-B` assigns all 120 users to `KEY-PROD` and zero to the flagged credential `KEY-B`. The model uses that snapshot to estimate the effect of removing the flagged credential. [Source records](../tokengraph/scenario_b.json)
+The usage snapshot `SNAP-B` assigns all 120 users to `KEY-PROD` and zero to the flagged credential `KEY-B`. The model uses that snapshot to estimate the effect of removing the flagged credential. [Source records](../tokengraph/fixtures/scenario_b.json)
 
 From the project folder, run the model and its policy checks in PowerShell.
 

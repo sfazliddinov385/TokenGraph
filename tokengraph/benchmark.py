@@ -59,7 +59,7 @@ def generate(seed: int) -> tuple[Capture, set[Evidence]]:
                                 verdict=rng.choice(("benign", "benign", "unknown"))))
         # Distinct accounts per day's scripted workflows keep case labels unambiguous.
         users = rng.sample(USERS, len(controls) + 2)
-        for hour, (user, mode) in enumerate(zip(users, controls), start=8):
+        for hour, (user, mode) in enumerate(zip(users[:-2], controls, strict=True), start=8):
             workflow(user, midnight + timedelta(hours=hour, minutes=rng.randrange(30)), mode)
         if day % 3 == 1:
             expected.add(workflow(users[-2], midnight + timedelta(hours=15), "compromise"))

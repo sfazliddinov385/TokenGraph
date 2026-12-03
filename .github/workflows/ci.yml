@@ -11,9 +11,10 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install ".[test]"
+      - run: ruff check .
       - run: python -m pytest -q
       - run: python -m tokengraph report --out outputs/ci-cases
-      - run: python -m tokengraph demo --all
+      - run: tokengraph demo --all
         working-directory: ${{ runner.temp }}
   containment-policy:
     runs-on: ubuntu-latest
@@ -26,8 +27,10 @@ jobs:
         with:
           version: "1.23.0"
       - run: python -m pip install ".[test,audit,sir]"
-      - run: opa test tokengraph/policies --fail-on-empty --strict-builtin-errors
-      - run: python -m pytest -q
+      - run: opa fmt --fail --diff tokengraph/policies
+      - run: opa check --strict tokengraph/policies
+      - run: opa test tokengraph/policies --fail-on-empty --strict-builtin-errors --coverage
+      - run: python -m pytest -q --cov=tokengraph --cov-report=term-missing --cov-fail-under=85
       - run: python -m tokengraph contain --require-opa
       - run: python -m tokengraph audit-ca --require-z3
       - run: python -m tokengraph audit-ca --extended --require-z3

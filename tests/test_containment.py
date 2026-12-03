@@ -1,16 +1,16 @@
 import json
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 
+from tokengraph import FIXTURES
 from tokengraph.containment import run
 from tokengraph.response_policy import evaluate
 from tokengraph.sessions import IdentityCapture
 
 
-SAMPLE = Path(__file__).resolve().parents[1] / "tokengraph" / "scenario_b.json"
+SAMPLE = FIXTURES / "scenario_b.json"
 
 
 def test_shared_app_demo_from_cli():

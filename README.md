@@ -47,6 +47,8 @@ python -m venv .venv
 
 Expect **8 events and 1 finding** for `alex@northwind.example`. The timeline shows the click (`EMAIL-101`), the app permission (`AUDIT-201`), and the forwarding rule (`EXCH-304`).
 
+With the virtual environment active, run `tokengraph demo --all` directly. You can also use `.\.venv\Scripts\tokengraph.exe demo --all` from the project folder.
+
 Run all four cases with the first command below. The second saves an HTML report with evidence you can expand in your browser.
 
 ```powershell
@@ -90,7 +92,7 @@ Run the tests, analyze a copy of the mailbox sample, or run either benchmark wit
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m tokengraph hunt .\tokengraph\scenario_a.json --json
+.\.venv\Scripts\python.exe -m tokengraph hunt .\tokengraph\fixtures\scenario_a.json --json
 .\.venv\Scripts\python.exe -m tokengraph benchmark
 .\.venv\Scripts\python.exe -m tokengraph benchmark --all
 ```

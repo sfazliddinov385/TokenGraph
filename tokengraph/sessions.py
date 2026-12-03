@@ -109,8 +109,8 @@ def investigate(capture: IdentityCapture) -> list[dict]:
     snapshots = {s.app: s for s in capture.app_snapshots}
     cases = {}
     for first, second in session_pairs(capture):
-        a, b = signins[first], signins[second]
-        key = (a.UserPrincipalName, a.SessionId)
+        signin = signins[first]
+        key = (signin.UserPrincipalName, signin.SessionId)
         cases.setdefault(key, set()).update((first, second))
     reports = []
     for (user, session), refs in sorted(cases.items()):
