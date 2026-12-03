@@ -1,2 +1,99 @@
-# TokenGraph-V3
-An identity threat detection lab for Microsoft cloud environments. Four synthetic incidents show how to trace suspicious sessions and test containment decisions.
+# TokenGraph V3
+
+TokenGraph is a local identity investigation lab. It connects suspicious activity with its source records and shows what different containment decisions would leave exposed.
+
+Run all four scenarios from the project folder:
+
+```powershell
+.\.venv\Scripts\python.exe -m tokengraph demo --all
+```
+
+| Scenario | What to look for |
+|---|---|
+| A. Mailbox | A phishing click, app consent, and an external forwarding rule on the same account. |
+| B. Shared app | Session revocation leaves three entry points. The reviewed cleanup preserves access for 120 modeled users. |
+| C. Delegated access | A human session delegates to an agent and an MCP service. A downstream Graph token is used 18 minutes after revocation. A separate request with a mismatched audience receives HTTP 403. |
+| D. Hybrid device | Windows endpoint and cloud logs report conflicting activity for the same account and device. The finding calls for investigation. The before/after policy audit runs alongside it. |
+
+Add `--json` for source event IDs, delegation edges, policy evidence, and containment results. `demo --all` uses the local containment decision table. Run `contain --require-opa` separately to verify OPA. The hybrid check uses a ten-minute window and the capture's managed-network list. It reports a possible replay from normalized logs. It cannot establish how a token was acquired.
+
+To export an HTML investigation report with expandable evidence for each case:
+
+```powershell
+.\.venv\Scripts\python.exe -m tokengraph demo --all --html outputs\tokengraph-v3-demo.html
+```
+
+The four cases validate the local demo. The 30-day precision and false-alert figures below apply only to the mailbox detector. The Sentinel queries require a compatible workspace and source tables. The ServiceNow export is a draft ticket.
+
+## Run the demo on Windows
+
+From the project folder with Python 3.12 or newer and the project environment set up, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m tokengraph demo
+```
+
+The sample contains eight synthetic events. Expect one finding for `alex@northwind.example`. The report links click `EMAIL-101`, permission grant `AUDIT-201`, and forwarding rule `EXCH-304`. It also includes a second user, an internal forwarding rule, and a rule that only sorts mail for comparison.
+
+To set up a fresh environment, run `python -m venv .venv` followed by `.\.venv\Scripts\python.exe -m pip install -e ".[test]"`. To run the tests or analyze your own copy of the sample, use:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m tokengraph hunt .\tokengraph\scenario_a.json --json
+```
+
+## What qualifies as a finding
+
+The click must carry a phishing verdict. The same account must then grant an app `Mail.ReadWrite` and create a forwarding rule to a domain outside the capture's internal domain list. The grant and the rule must share a session ID. All three events must occur in order within 30 minutes of the click. If several earlier events qualify, the timeline shows the nearest matching grant and click.
+
+This is a lead for an analyst to investigate. The rule connects records by account, session, and time. The capture uses a small normalized JSON schema, runs in local DuckDB, and uses no live credentials.
+
+## Run the 30-day mailbox benchmark
+
+```powershell
+.\.venv\Scripts\python.exe -m tokengraph benchmark
+```
+
+This generates 30 days of synthetic mail activity across 200 accounts. Ten planted incidents are mixed with ordinary clicks, internal forwards, grants with limited permissions, and activity from unrelated sessions. The detector receives only events. The scorer compares all three evidence IDs with a separate answer key. Use `--json` for the metrics and unmatched rule IDs, or `--seed 7` to vary users, times, and ordering within the same scenarios.
+
+On the default seed (42), the detector caught all ten planted incidents in 50,973 events. One approved partner forward also triggered an alert because the upstream system incorrectly labeled an earlier click as phishing. That gives 10 correct alerts out of 11 and about 0.20 false alerts per 10,000 benign events. These figures describe this synthetic mailbox workload. Live Microsoft logs, KQL validation, and the other V3 scenarios are separate milestones.
+
+## Compare cleanup plans for a shared app (Part 5)
+
+```powershell
+.\.venv\Scripts\python.exe -m tokengraph contain
+```
+
+The command investigates Scenario B, then compares two responses in memory. Revoking Alex's session leaves three independent ways back in: the added device, MFA method, and app credential. The second response models the result if an analyst approves all four targeted changes. The sample's legitimate users rely on a different credential, so all 120 retain access. An in-use credential is protected, and a capture without credential usage reports an unknown user impact. Already-issued access tokens are a separate scenario.
+
+Add `--json` to see the source event behind each proposed action, remaining entry points, and users retaining access in each simulation. All response actions are local projections. The CLI never changes a tenant.
+
+The local evaluator reads the same decision table as the Rego policy. With OPA in the virtual environment's Scripts folder or on PATH, the CLI also checks each decision with OPA. To require the engine and run the native policy tests:
+
+```powershell
+.\.venv\Scripts\opa.exe test .\tokengraph\policies --fail-on-empty
+.\.venv\Scripts\python.exe -m tokengraph contain --require-opa
+```
+
+## Check sample access policies (Part 6)
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install "z3-solver>=4.12,<5"
+.\.venv\Scripts\python.exe -m tokengraph audit-ca --require-z3
+```
+
+The demo checks two requirements for simulated employee browser sign-ins: phishing-resistant MFA for a finance app and MFA for security information registration. In the baseline, finance requires ordinary MFA and the registration rule is in report-only mode. The corrected fixture enforces both requirements. The audit prints the result for each and, with `--json`, the matching enabled policy IDs.
+
+The local model evaluates the grant choices for Windows, macOS, and Linux. Z3 independently checks whether each modeled policy set implies the required control. A policy that denies all access is reported as blocked. Without Z3, `audit-ca` can run the finite checks alone. `--require-z3` fails if solver verification is unavailable.
+
+The sample JSON uses a limited subset of Microsoft Graph's policy fields. The audit rejects unsupported conditions. Its results apply to the sample identities, targets, and controls. It reads local files and never changes an Entra tenant.
+
+## Follow activity after revocation (Part 7)
+
+```powershell
+.\.venv\Scripts\python.exe -m tokengraph exposure
+```
+
+Alex's session is revoked at 11:00 UTC. The sample Graph token expires at noon. The Exchange resource acknowledges enforcement for its token at 11:00:30. At 11:18, the Graph token successfully downloads a file. The alert carries correlation ID `CORR-C2`. A denied mailbox call and another employee's successful request are included as controls.
+
+Add `--json` for the window, token ID, issuance event, and request evidence. Matching requires a token issued before the revocation and a successful request strictly after it. A CAE-capable token without a matching resource acknowledgement uses expiry as its upper bound. A success after that bound is reported as a discrepancy. Times and token relationships come from the local fixture. The normalized KQL query is in `tokengraph/queries/post_revocation_activity.kql`.

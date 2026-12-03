@@ -1,0 +1,19 @@
+// Normalized custom tables. TokenId must be the same stable metadata ID at issuance and at use.
+// Scope the input to the investigation period, including token issuance before revocation.
+let revoked = TokenGraphRevocations_CL
+| project Account=tolower(Account), SessionId, RevocationId=EventId, RevokedAt=TimeGenerated;
+let issued = TokenGraphTokenIssuance_CL
+| where isnotempty(TokenId) and isnotempty(SessionId)
+| project Account=tolower(Account), SessionId, TokenId, IssuanceId=EventId, IssuedAt=TimeGenerated, TokenAudience=Audience;
+revoked
+| join kind=inner (issued) on Account, SessionId
+| where IssuedAt < RevokedAt
+| join kind=inner (
+    TokenGraphResourceActivity_CL
+    | where isnotempty(TokenId) and toint(StatusCode) between (200 .. 299)
+    | project TokenId, ActivityId=EventId, CorrelationId, ActivityAt=TimeGenerated, ObservedAudience=Audience, Operation
+) on TokenId
+| where ActivityAt > RevokedAt
+| distinct Account, SessionId, RevocationId, IssuanceId, TokenId, TokenAudience, ObservedAudience, ActivityId, CorrelationId, ActivityAt, RevokedAt, Operation
+| extend DelaySeconds=(ActivityAt-RevokedAt)/1s
+| order by ActivityAt asc, ActivityId asc

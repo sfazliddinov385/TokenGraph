@@ -1,0 +1,20 @@
+// IPv4 sample. Supply your reviewed managed networks and normalized WAM events.
+let managed = dynamic(["192.0.2.0/24", "203.0.113.0/25"]);
+let host = TokenGraphWam_CL
+| where TimeGenerated >= ago(1d) and OSFamily =~ "windows" and ipv4_is_in_any_range(IPAddress, managed)
+| project Account=tolower(Account), Device=tolower(DeviceId), HostTime=TimeGenerated, HostEvent=EventId;
+AADNonInteractiveUserSignInLogs
+| where TimeGenerated >= ago(1d) and ResultType in~ ("0","success")
+| where IncomingTokenType in~ ("primaryRefreshToken","primary refresh token")
+| where ipv4_is_in_any_range(IPAddress, managed) == false
+| extend Detail=parse_json(DeviceDetail)
+| extend Device=tolower(tostring(Detail.deviceId)), OS=tolower(tostring(Detail.operatingSystem)), Account=tolower(UserPrincipalName)
+| where isnotempty(Device) and isnotempty(Account) and OS in ("linux","macos")
+| project Account, Device, CloudTime=TimeGenerated, CloudEvent=Id, CorrelationId, OS
+| join kind=inner (host) on Account, Device
+| where CloudTime between ((HostTime - 10m) .. (HostTime + 10m))
+| extend Delta=abs((CloudTime - HostTime)/1s)
+| sort by CloudEvent asc, Delta asc, HostEvent asc
+| extend EvidenceRank=row_number(1, prev(CloudEvent) != CloudEvent)
+| where EvidenceRank == 1
+| project Account, Device, HostTime, HostEvent, CloudTime, CloudEvent, CorrelationId, OS

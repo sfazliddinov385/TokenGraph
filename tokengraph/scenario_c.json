@@ -1,0 +1,15 @@
+{
+  "revocation":{"id":"REVOKE-C","account":"alex@northwind.example","session":"SESSION-C","time":"2026-11-19T11:00:00Z"},
+  "tokens":[
+    {"id":"TOKEN-GRAPH-C","issuance_event":"ISSUE-C1","account":"alex@northwind.example","session":"SESSION-C","audience":"Microsoft Graph","issued":"2026-11-19T10:55:00Z","expires":"2026-11-19T12:00:00Z","mode":"expiry"},
+    {"id":"TOKEN-MAIL-C","issuance_event":"ISSUE-C2","account":"alex@northwind.example","session":"SESSION-C","audience":"Exchange","issued":"2026-11-19T10:50:00Z","expires":"2026-11-19T12:20:00Z","mode":"cae"},
+    {"id":"TOKEN-JO","issuance_event":"ISSUE-JO","account":"jo@northwind.example","session":"SESSION-J","audience":"Microsoft Graph","issued":"2026-11-19T10:45:00Z","expires":"2026-11-19T12:00:00Z","mode":"expiry"}
+  ],
+  "enforcement":[{"id":"ACK-C","revocation_id":"REVOKE-C","token_id":"TOKEN-MAIL-C","audience":"Exchange","time":"2026-11-19T11:00:30Z"}],
+  "calls":[
+    {"id":"REQ-C0","correlation_id":"CORR-C0","time":"2026-11-19T10:58:00Z","token_id":"TOKEN-GRAPH-C","audience":"Microsoft Graph","operation":"List files","status":200},
+    {"id":"REQ-C1","correlation_id":"CORR-C1","time":"2026-11-19T11:05:00Z","token_id":"TOKEN-MAIL-C","audience":"Exchange","operation":"Read mailbox","status":401},
+    {"id":"REQ-C2","correlation_id":"CORR-C2","time":"2026-11-19T11:18:00Z","token_id":"TOKEN-GRAPH-C","audience":"Microsoft Graph","operation":"Download file","status":200},
+    {"id":"REQ-J","correlation_id":"CORR-J","time":"2026-11-19T11:19:00Z","token_id":"TOKEN-JO","audience":"Microsoft Graph","operation":"Read calendar","status":200}
+  ]
+}

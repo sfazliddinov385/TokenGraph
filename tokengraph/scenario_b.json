@@ -1,0 +1,18 @@
+{
+  "trusted_asns": [64512, 64513],
+  "account_tiers": {"alex@northwind.example":"standard","jo@northwind.example":"standard"},
+  "signins": [
+    {"Id":"SIGN-B1","CorrelationId":"CORR-B1","TimeGenerated":"2026-11-18T10:00:00Z","UserPrincipalName":"alex@northwind.example","SessionId":"S-B","IPAddress":"192.0.2.15","AutonomousSystemNumber":64512,"ResultType":"0","ClientAppUsed":"Browser","AuthenticationProtocol":"oAuth2"},
+    {"Id":"SIGN-B2","CorrelationId":"CORR-B2","TimeGenerated":"2026-11-18T10:04:00Z","UserPrincipalName":"alex@northwind.example","SessionId":"S-B","IPAddress":"198.51.100.40","AutonomousSystemNumber":64520,"ResultType":"0","ClientAppUsed":"Mobile Apps and Desktop clients","AuthenticationProtocol":"deviceCode"},
+    {"Id":"SIGN-V1","CorrelationId":"CORR-V1","TimeGenerated":"2026-11-18T10:01:00Z","UserPrincipalName":"jo@northwind.example","SessionId":"S-VPN","IPAddress":"192.0.2.12","AutonomousSystemNumber":64512,"ResultType":"0","ClientAppUsed":"Browser","AuthenticationProtocol":"oAuth2"},
+    {"Id":"SIGN-V2","CorrelationId":"CORR-V2","TimeGenerated":"2026-11-18T10:04:00Z","UserPrincipalName":"jo@northwind.example","SessionId":"S-VPN","IPAddress":"203.0.113.7","AutonomousSystemNumber":64513,"ResultType":"0","ClientAppUsed":"Browser","AuthenticationProtocol":"oAuth2"}
+  ],
+  "changes": [
+    {"id":"AUD-B1","time":"2026-11-18T10:05:00Z","user":"alex@northwind.example","session":"S-B","kind":"device","resource":"DEVICE-B"},
+    {"id":"AUD-B2","time":"2026-11-18T10:06:00Z","user":"alex@northwind.example","session":"S-B","kind":"mfa","resource":"FACTOR-B"},
+    {"id":"AUD-B3","time":"2026-11-18T10:09:00Z","user":"alex@northwind.example","session":"S-B","kind":"app_secret","resource":"KEY-B","app":"operations-sync"},
+    {"id":"AUD-V1","time":"2026-11-18T10:10:00Z","user":"jo@northwind.example","session":"S-VPN","kind":"mfa","resource":"FACTOR-JO"}
+  ],
+  "app_snapshots":[{"id":"SNAP-B","app":"operations-sync","active_users":120,"roles":["Application Administrator"],
+    "credential_users":{"KEY-PROD":120,"KEY-B":0}}]
+}

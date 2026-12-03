@@ -1,0 +1,12 @@
+{
+  "managed_networks":["192.0.2.0/24","203.0.113.0/25"],
+  "endpoint":[
+    {"id":"WAM-D1","account":"alex@northwind.example","device":"DEV-FIN-04","time":"2026-11-20T14:00:00Z","ip":"192.0.2.20","os_family":"windows"},
+    {"id":"WAM-J","account":"jo@northwind.example","device":"DEV-OPS-02","time":"2026-11-20T14:01:00Z","ip":"192.0.2.19","os_family":"windows"}
+  ],
+  "cloud":[
+    {"id":"CLOUD-D1","correlation_id":"CORR-D1","account":"alex@northwind.example","device":"DEV-FIN-04","time":"2026-11-20T14:03:00Z","ip":"198.51.100.8","os_family":"linux","token_type":"primaryRefreshToken","result":"success"},
+    {"id":"CLOUD-D2","correlation_id":"CORR-D2","account":"alex@northwind.example","device":"DEV-FIN-04","time":"2026-11-20T14:04:00Z","ip":"198.51.100.8","os_family":"linux","token_type":"primaryRefreshToken","result":"failure"},
+    {"id":"CLOUD-J","correlation_id":"CORR-JO","account":"jo@northwind.example","device":"DEV-OPS-02","time":"2026-11-20T14:02:00Z","ip":"203.0.113.30","os_family":"windows","token_type":"primaryRefreshToken","result":"success"}
+  ]
+}

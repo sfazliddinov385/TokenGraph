@@ -1,0 +1,28 @@
+// Sentinel custom table: one normalized row per source EventId.
+// Required columns: TimeGenerated (source UTC time), EventId, Kind, Account,
+// Verdict, SessionId, AppId, ForwardTo (strings) and Scopes (dynamic string array).
+// Set both domains and the lookback to match the capture being evaluated.
+let internal_domains = dynamic(["northwind.example","ops.northwind.example"]);
+let as_of = now();
+let events = TokenGraphMailbox_CL
+    | where TimeGenerated between ((as_of - 1d) .. as_of)
+    | extend account = tolower(Account);
+let clicks = events
+    | where Kind == "click" and Verdict == "phishing"
+    | project account, click_time = TimeGenerated, click_id = EventId;
+let grants = events
+    | where Kind == "grant" and isnotempty(SessionId) and array_index_of(Scopes, "Mail.ReadWrite") >= 0
+    | project account, session_id = SessionId, app_id = AppId, grant_time = TimeGenerated, grant_id = EventId;
+events
+| where Kind == "inbox_rule" and isnotempty(ForwardTo) and isnotempty(SessionId)
+| extend forward_to = tolower(ForwardTo)
+| where array_index_of(internal_domains, tostring(split(forward_to, "@")[1])) < 0
+| project account, session_id = SessionId, forward_to, rule_time = TimeGenerated, rule_id = EventId
+| join kind=inner (grants) on account, session_id
+| join kind=inner (clicks) on account
+| where click_time <= grant_time and grant_time <= rule_time and rule_time <= click_time + 30m
+| sort by rule_id asc, grant_time desc, click_time desc, grant_id asc, click_id asc
+| extend rank_in_rule = row_number(1, prev(rule_id) != rule_id)
+| where rank_in_rule == 1
+| project account, session_id, app_id, forward_to, click_id, click_time, grant_id, grant_time, rule_id, rule_time
+| order by rule_time asc, rule_id asc

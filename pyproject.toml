@@ -1,0 +1,23 @@
+[project]
+name = "tokengraph"
+version = "0.1.0"
+description = "Local identity incident detection lab"
+requires-python = ">=3.12"
+dependencies = ["duckdb>=2,<3", "pydantic>=2,<3", "networkx>=3.3,<4"]
+
+[project.optional-dependencies]
+audit = ["z3-solver>=4.12,<5"]
+test = ["pytest>=9,<10"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["tokengraph"]
+
+[tool.setuptools.package-data]
+tokengraph = ["*.sql", "*.json", "*.ps1", "queries/*.kql", "policies/*.rego", "policies/*.json", "ca_examples/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

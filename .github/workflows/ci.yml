@@ -1,0 +1,32 @@
+name: TokenGraph checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install ".[test]"
+      - run: python -m pytest -q
+      - run: python -m tokengraph report --out outputs/ci-cases
+      - run: python -m tokengraph demo --all
+        working-directory: ${{ runner.temp }}
+  containment-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: "1.23.0"
+      - run: python -m pip install ".[test,audit]"
+      - run: opa test tokengraph/policies --fail-on-empty
+      - run: python -m pytest -q
+      - run: python -m tokengraph contain --require-opa
+      - run: python -m tokengraph audit-ca --require-z3

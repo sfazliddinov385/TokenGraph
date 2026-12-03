@@ -1,0 +1,12 @@
+{
+  "value": [
+    {"id":"CA-FIN","displayName":"Finance sign-in","state":"enabled",
+     "conditions":{"users":{"includeUsers":["All"]},"clientAppTypes":["browser"],
+       "applications":{"includeApplications":["11111111-1111-4111-8111-111111111111"]}},
+     "grantControls":{"operator":"AND","builtInControls":["mfa"]}},
+    {"id":"CA-REG","displayName":"Register security information","state":"enabledForReportingButNotEnforced",
+     "conditions":{"users":{"includeUsers":["All"]},"clientAppTypes":["all"],
+       "applications":{"includeUserActions":["urn:user:registersecurityinfo"]}},
+     "grantControls":{"operator":"AND","builtInControls":["mfa"]}}
+  ]
+}

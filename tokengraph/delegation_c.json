@@ -1,0 +1,9 @@
+{
+  "grants":[{"id":"DELEGATE-C","account":"alex@northwind.example","session":"SESSION-C","agent":"records-agent","token_audience":"api://records-mcp","time":"2026-11-19T10:47:00Z"}],
+  "requests":[
+    {"id":"MCP-C1","grant_id":"DELEGATE-C","agent":"records-agent","resource":"api://records-mcp","time":"2026-11-19T10:54:00Z","status":200},
+    {"id":"MCP-C2","grant_id":"DELEGATE-C","agent":"records-agent","resource":"api://calendar-mcp","time":"2026-11-19T10:54:30Z","status":403}
+  ],
+  "issues":[{"id":"ISSUE-C1","request_id":"MCP-C1","token_id":"TOKEN-GRAPH-C","scopes":["User.Read","Sites.Read.All"]}],
+  "baselines":[{"id":"BASE-C","account":"alex@northwind.example","agent":"records-agent","audience":"Microsoft Graph","scopes":["User.Read"]}]
+}

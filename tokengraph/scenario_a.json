@@ -1,0 +1,13 @@
+{
+  "internal_domains": ["northwind.example", "ops.northwind.example"],
+  "events": [
+    {"kind": "click", "event_id": "EMAIL-101", "time": "2026-11-17T10:02:00Z", "user": "alex@northwind.example", "verdict": "phishing"},
+    {"kind": "click", "event_id": "EMAIL-102", "time": "2026-11-17T10:03:00Z", "user": "jo@northwind.example", "verdict": "benign"},
+    {"kind": "grant", "event_id": "AUDIT-201", "time": "2026-11-17T10:04:00Z", "user": "alex@northwind.example", "session_id": "SESSION-A", "app_id": "invoice-reader", "scopes": ["Mail.ReadWrite", "offline_access"]},
+    {"kind": "grant", "event_id": "AUDIT-202", "time": "2026-11-17T10:05:00Z", "user": "jo@northwind.example", "session_id": "SESSION-J", "app_id": "approved-mail-tool", "scopes": ["Mail.ReadWrite"]},
+    {"kind": "inbox_rule", "event_id": "EXCH-301", "time": "2026-11-17T10:06:00Z", "user": "alex@northwind.example", "session_id": "SESSION-A", "forward_to": null},
+    {"kind": "inbox_rule", "event_id": "EXCH-302", "time": "2026-11-17T10:07:00Z", "user": "alex@northwind.example", "session_id": "SESSION-A", "forward_to": "dispatch@ops.northwind.example"},
+    {"kind": "inbox_rule", "event_id": "EXCH-303", "time": "2026-11-17T10:08:00Z", "user": "jo@northwind.example", "session_id": "SESSION-J", "forward_to": "vendor@partner.example"},
+    {"kind": "inbox_rule", "event_id": "EXCH-304", "time": "2026-11-17T10:09:00Z", "user": "alex@northwind.example", "session_id": "SESSION-A", "forward_to": "archive@outside.example"}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "tokengraph_rules": [
+    {
+      "when": {"action":["remove_app_secret"],"key_usage":["in_use"]},
+      "decision":"block"
+    },
+    {
+      "when": {"action":["revoke_session","remove_device","remove_mfa"],"evidence":["matched"],"confidence":["confirmed"],"account_tier":["standard"]},
+      "decision":"allow"
+    },
+    {
+      "when": {"action":["remove_app_secret"],"evidence":["matched"],"confidence":["confirmed"],"account_tier":["standard"],"app_tier":["single"],"key_usage":["unused"]},
+      "decision":"allow"
+    },
+    {
+      "when": {"action":["revoke_session","remove_device","remove_mfa","remove_app_secret"],"evidence":["matched"]},
+      "decision":"review"
+    }
+  ]
+}

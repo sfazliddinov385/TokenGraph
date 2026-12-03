@@ -1,0 +1,15 @@
+// Change trusted_asns to the tenant's own reviewed network list.
+let trusted_asns = dynamic([64512, 64513]);
+let matched = SigninLogs
+| where TimeGenerated >= ago(1d) and ResultType == "0"
+| where isnotempty(Id) and isnotempty(UserPrincipalName) and isnotempty(SessionId) and isnotempty(IPAddress)
+| extend account = tolower(UserPrincipalName), asn = tolong(AutonomousSystemNumber)
+| where asn > 0
+| project account, SessionId, id = Id, ts = TimeGenerated, ip = IPAddress, asn, client = tolower(ClientAppUsed), CorrelationId;
+matched
+| join kind=inner (matched | project account, SessionId, id2=id, ts2=ts, ip2=ip, asn2=asn, client2=client, correlation2=CorrelationId) on account, SessionId
+| where ts < ts2 or (ts == ts2 and strcmp(id, id2) < 0)
+| where ts2 <= ts + 15m and ip != ip2 and asn != asn2
+| where client == "browser" or client2 == "browser"
+| where not(set_has_element(trusted_asns, asn) and set_has_element(trusted_asns, asn2))
+| distinct account, SessionId, id, id2, CorrelationId, correlation2, ts, ts2
