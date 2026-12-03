@@ -2,11 +2,17 @@
 
 TokenGraph helps security analysts investigate suspicious activity in Microsoft accounts and decide what to remove during cleanup.
 
-**The problem.** Signing someone out can leave other ways into an account or app. If a suspicious session added a sign-in method or an app secret, an analyst needs to find it. Removing the wrong secret could interrupt a shared app.
+## The problem
 
-**The solution.** TokenGraph reads sign-in, email, app, and device logs and puts related events on one timeline. An analyst can follow a finding back to its source records, test a cleanup plan locally, and check a saved Microsoft Entra audit record to see exactly which credential was removed.
+Signing someone out can leave other ways into an account or app. If a suspicious session added a sign-in method or an app secret, an analyst needs to find it. Removing the wrong secret could interrupt a shared app.
 
-**The impact.** In the live Microsoft Entra lab, both app credentials could read the same app. The investigator deleted `REMOVE-2` and tested both again. Entra rejected a new token request with `REMOVE-2` (HTTP 401). `KEEP-2` still obtained a token and read the app through Microsoft Graph (HTTP 200). [See the credential removal in Entra and the before-and-after tests](docs/azure-credential-investigation.md#what-changed-in-the-live-tenant)
+## The solution
+
+TokenGraph reads sign-in, email, app, and device logs and puts related events on one timeline. An analyst can follow a finding back to its source records, test a cleanup plan locally, and check a saved Microsoft Entra audit record to see exactly which credential was removed.
+
+## The impact
+
+In the live Microsoft Entra lab, both app credentials could read the same app. The investigator deleted `REMOVE-2` and tested both again. Entra rejected a new token request with `REMOVE-2` (HTTP 401). `KEEP-2` still obtained a token and read the app through Microsoft Graph (HTTP 200). [See the credential removal in Entra and the before-and-after tests](docs/azure-credential-investigation.md#what-changed-in-the-live-tenant)
 
 **What about the 120 users?** In TokenGraph’s separate simulation, removing the flagged device, MFA method, and app credential closed the three paths left after sign-out. All 120 modeled users kept access because they relied on a different credential. [See how TokenGraph calculated the 120-user result](docs/shared-app-walkthrough.md)
 
