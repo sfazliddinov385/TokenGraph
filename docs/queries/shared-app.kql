@@ -1,0 +1,35 @@
+// Scenario B from tokengraph/scenario_b.json. All input records are synthetic.
+// Fixed capture times make the same investigation repeatable on any date.
+let trusted_asns = dynamic([64512, 64513]);
+let signins = datatable(Id:string, TimeGenerated:datetime, Account:string, SessionId:string, IPAddress:string, ASN:long, ResultType:string, Client:string)
+[
+    "SIGN-B1", datetime(2026-11-18T10:00:00Z), "alex@northwind.example", "S-B", "192.0.2.15", 64512, "0", "Browser",
+    "SIGN-B2", datetime(2026-11-18T10:04:00Z), "alex@northwind.example", "S-B", "198.51.100.40", 64520, "0", "Mobile Apps and Desktop clients",
+    "SIGN-V1", datetime(2026-11-18T10:01:00Z), "jo@northwind.example", "S-VPN", "192.0.2.12", 64512, "0", "Browser",
+    "SIGN-V2", datetime(2026-11-18T10:04:00Z), "jo@northwind.example", "S-VPN", "203.0.113.7", 64513, "0", "Browser"
+];
+let changes = datatable(AuditRecord:string, ChangedAt:datetime, Account:string, SessionId:string, Change:string, Target:string, App:string)
+[
+    "AUD-B1", datetime(2026-11-18T10:05:00Z), "alex@northwind.example", "S-B", "device", "DEVICE-B", "",
+    "AUD-B2", datetime(2026-11-18T10:06:00Z), "alex@northwind.example", "S-B", "mfa", "FACTOR-B", "",
+    "AUD-B3", datetime(2026-11-18T10:09:00Z), "alex@northwind.example", "S-B", "app_secret", "KEY-B", "operations-sync",
+    "AUD-V1", datetime(2026-11-18T10:10:00Z), "jo@northwind.example", "S-VPN", "mfa", "FACTOR-JO", ""
+];
+let usage_snapshot = datatable(App:string, UsageRecord:string, UsersByCredential:dynamic)
+[
+    "operations-sync", "SNAP-B", dynamic({"KEY-PROD":120,"KEY-B":0})
+];
+let successful = signins
+| where ResultType == "0" and isnotempty(Id) and isnotempty(Account) and isnotempty(SessionId) and isnotempty(IPAddress) and ASN > 0;
+successful
+| join kind=inner (successful | project Account, SessionId, SecondId=Id, SecondTime=TimeGenerated, SecondIP=IPAddress, SecondASN=ASN, SecondClient=Client) on Account, SessionId
+| where TimeGenerated < SecondTime or (TimeGenerated == SecondTime and strcmp(Id, SecondId) < 0)
+| where SecondTime <= TimeGenerated + 15m and IPAddress != SecondIP and ASN != SecondASN
+| where Client =~ "Browser" or SecondClient =~ "Browser"
+| where not(set_has_element(trusted_asns, ASN) and set_has_element(trusted_asns, SecondASN))
+| join kind=inner changes on Account, SessionId
+| where ChangedAt >= SecondTime
+| join kind=leftouter usage_snapshot on App
+| project SessionId, FirstSignIn=Id, SecondSignIn=SecondId, MinutesApart=datetime_diff("minute", SecondTime, TimeGenerated),
+          ChangedAt, Change, Target, AuditRecord, UsageRecord, UsersByCredential
+| order by ChangedAt asc, AuditRecord asc

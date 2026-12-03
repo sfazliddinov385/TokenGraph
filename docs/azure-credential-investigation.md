@@ -8,6 +8,10 @@ TokenGraph's KQL ran in Azure Log Analytics against the stored Scenario B replay
 
 ![Azure Log Analytics results linking session S-B to DEVICE-B, FACTOR-B and KEY-B](evidence/04-azure-session-detection.png)
 
+[Run the same investigation on the public replay in Azure Data Explorer](https://help.kusto.windows.net/Samples?web=1&autorun=false&querysrc=https%3A%2F%2Fraw.githubusercontent.com%2Fsfazliddinov385%2FTokenGraph-V3%2Fmain%2Fdocs%2Fqueries%2Fshared-app.kql). Select **Run** to inspect the audit rows and the modeled credential-use counts. [Query source](queries/shared-app.kql)
+
+To test why this session matched, add `64520` to `trusted_asns` and run the query again. Both sign-ins now come from networks on the trusted list, and the result drops from three audit rows to zero.
+
 ## What changed in the live tenant
 
 **18:30:05 UTC · Both credentials worked.** The check requested a fresh Entra token separately with each secret, then used each token to read the service principal for `TokenGraph-Credential-Lab`. Both token requests and both Graph reads returned HTTP 200.

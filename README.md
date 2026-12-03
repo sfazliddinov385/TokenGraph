@@ -2,19 +2,19 @@
 
 TokenGraph is a local identity investigation lab. It connects suspicious activity with its source records and shows what different containment decisions would leave exposed.
 
-## See the Azure investigation
+<a id="see-the-azure-investigation"></a>
 
-TokenGraph linked one suspicious session to a device registration, an MFA change, and a new app credential in replayed Azure logs. A separate live Entra test showed what happened when the investigator removed one credential from a lab app. The removed secret received HTTP 401 on a fresh token request. The retained secret still read the app through Microsoft Graph with HTTP 200.
+## Investigate a shared app in Azure
 
-[Follow the investigation through seven Azure and PowerShell screenshots](docs/azure-credential-investigation.md)
+Two sign-ins used session `S-B` four minutes apart on different networks. In Azure Log Analytics, TokenGraph linked that session to a new device, an MFA method, and an app credential. The screenshot shows the query running against the lab's stored replay.
 
-## Watch the shared-app investigation
+[![Azure Log Analytics query with three results for session S-B: DEVICE-B, FACTOR-B, and KEY-B](docs/evidence/04-azure-session-detection.png)](docs/evidence/04-azure-session-detection.png)
 
-In the simulation, a suspicious session added a credential to an app used by 120 modeled users. Revoking the session left three ways back in. The replay shows which changes closed those paths and why all 120 modeled users kept access.
+**[Run the query in Azure Data Explorer](https://help.kusto.windows.net/Samples?web=1&autorun=false&querysrc=https%3A%2F%2Fraw.githubusercontent.com%2Fsfazliddinov385%2FTokenGraph-V3%2Fmain%2Fdocs%2Fqueries%2Fshared-app.kql)**. Sign in with a Microsoft account if prompted, then select **Run**. The query includes the public lab records. Open the `UsersByCredential` cell on the `KEY-B` row to see the usage snapshot. It lists 0 modeled users on `KEY-B` and 120 on `KEY-PROD`. [Read the KQL](docs/queries/shared-app.kql)
 
-[![Replay of the shared-app case. Four modeled access paths become three after session revocation and zero after reviewed cleanup. All 120 users retain access.](docs/shared-app-replay.gif)](docs/shared-app-walkthrough.md)
+In a separate live Entra test, both app credentials initially worked. After I removed `REMOVE-2`, its next token request returned HTTP 401. `KEEP-2` still received a token and read the app through Microsoft Graph. [See the Entra audit record and before-and-after results](docs/azure-credential-investigation.md#what-changed-in-the-live-tenant)
 
-[Present this case in 90 seconds](docs/shared-app-walkthrough.md)
+## Run the local scenarios
 
 Run all four scenarios from the project folder:
 
