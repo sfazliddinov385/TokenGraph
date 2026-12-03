@@ -1,10 +1,10 @@
 # TokenGraph
 
-TokenGraph helps security analysts investigate suspicious activity in Microsoft accounts and decide what to remove during cleanup.
+TokenGraph helps analysts investigate signs of session hijacking and stolen-token use in Microsoft accounts. It connects sign-in, email, app, and device records to show what happened and what access could remain after signing the user out.
 
 ## The problem
 
-Signing someone out can leave other ways into an account or app. If a suspicious session added a sign-in method or an app secret, an analyst needs to find it. Removing the wrong secret could interrupt a shared app.
+A stolen session can let someone act as a user who already signed in. The first clue might be a cloud sign-in or a new mailbox forwarding rule. Even after an analyst signs the user out, a forwarding rule can keep sending mail or a credential added to a shared app can still work. The analyst needs to find those changes and decide what can be removed safely.
 
 ## The solution
 
@@ -17,6 +17,23 @@ In the live Microsoft Entra lab, both app credentials could read the same app. T
 **What about the 120 users?** In TokenGraph’s separate simulation, removing the flagged device, MFA method, and app credential closed the three paths left after sign-out. All 120 modeled users kept access because they relied on a different credential. [See how TokenGraph calculated the 120-user result](docs/shared-app-walkthrough.md)
 
 **[See the four Azure investigations, policy results, and incident reports](docs/investigation-evidence.md)**
+
+<details>
+<summary><strong>Six investigation questions and what the lab showed</strong></summary>
+
+1. **Can an investigation start without an email alert?** Yes. An unfamiliar device-code sign-in triggered an alert on its own in both the local detector and Microsoft’s hosted query. This test used sign-in records and left the original phishing delivery method unknown. [Detection results](docs/evidence/tool-output/hosted-kql-github-actions.txt)
+
+2. **What should an analyst check after a password reset?** The replay linked a suspicious session to a new device, a sign-in method, and an app secret. A separate case traced a mailbox forwarding rule. An automated test also linked a successful request to an access token issued before both a password reset and session revocation. Whether a refresh token could still obtain a new token after a live reset remains untested. [Shared-app timeline](docs/investigation-evidence.md#b-shared-app) · [Mailbox timeline](docs/investigation-evidence.md#a-mailbox-forwarding) · [Password-reset test](tests/test_exposure.py)
+
+3. **Did access continue after session revocation?** In the replay, the session was revoked at 11:00 UTC. A Graph download succeeded at 11:18 using an access token issued earlier. Exchange denied a mailbox request in the same case. The 18 minutes measures the time to that download. The lab did not measure how long access lasts in a live tenant after revocation or removal of an app permission grant. [Download timeline and request IDs](docs/investigation-evidence.md#c-download-after-sign-out)
+
+4. **Did the sign-in policies cover the intended users and apps?** The policy checker found gaps in all five requirements in the original sample, including phishing-resistant MFA for finance and protection for a desktop app’s token. All five passed after the sample policies were corrected. The results show the groups, platforms, and apps included in the check. [Before-and-after policy results](docs/evidence/tool-output/extended-policies-z3.json)
+
+5. **Where did delegated access go, and was a device token reused?** One replay traced access from a user through an agent and an MCP service to Microsoft Graph. It found an extra permission, `Sites.Read.All`. In another replay, the same device ID appeared on Windows inside the managed network and on Linux outside it three minutes later. That flags possible token reuse. Establishing that someone stole a Windows Primary Refresh Token would require additional evidence. [Delegated access report](docs/evidence/case-reports/delegated-access.md) · [Device sign-in records](docs/investigation-evidence.md#d-windows-and-cloud-sign-ins)
+
+6. **Could an analyst remove one credential and keep the shared app working?** Yes. Two credentials could read the same app before cleanup. After the deletion in Entra, only the retained credential could get a new token and read the app. The separate 120-user calculation used a snapshot showing which credential each modeled user depended on. [Live Entra test](docs/azure-credential-investigation.md#what-changed-in-the-live-tenant) · [120-user calculation](docs/shared-app-walkthrough.md)
+
+</details>
 
 <a id="see-the-azure-investigation"></a>
 <a id="investigate-a-shared-app-in-azure"></a>
