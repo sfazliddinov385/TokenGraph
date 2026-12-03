@@ -17,6 +17,14 @@ class Revocation(Record):
     time: AwareDatetime
 
 
+class PasswordReset(Record):
+    """A completed password reset recorded for an account."""
+
+    id: Identifier
+    account: Mailbox
+    time: AwareDatetime
+
+
 class AccessToken(Record):
     id: Identifier
     issuance_event: Identifier
@@ -63,6 +71,7 @@ def by_id(records):
 
 class ExposureCapture(Record):
     revocation: Revocation
+    password_resets: list[PasswordReset] = Field(default_factory=list)
     tokens: list[AccessToken]
     enforcement: list[Enforcement]
     calls: list[Call]
@@ -81,6 +90,7 @@ def analyze(capture: ExposureCapture) -> dict:
     tokens = by_id(capture.tokens)
     calls = by_id(capture.calls)
     acknowledgements = by_id(capture.enforcement)
+    resets = sorted(by_id(capture.password_resets).values(), key=lambda reset: (reset.time, reset.id))
     affected = {t.id: t for t in tokens.values() if t.account == revoke.account
                 and t.session == revoke.session and t.issued < revoke.time}
     effective = {}
@@ -110,6 +120,10 @@ def analyze(capture: ExposureCapture) -> dict:
                        "audience": call.audience, "audience_matches": call.audience == token.audience,
                        "operation": call.operation, "status": call.status,
                        "inside_modeled_window": call.time < end and call.audience == token.audience})
+        prior_resets = [reset.id for reset in resets if reset.account == token.account
+                        and token.issued < reset.time < call.time and call.audience == token.audience]
+        if prior_resets:
+            alerts[-1]["password_reset_events"] = prior_resets
     return {"account": revoke.account, "session": revoke.session, "revocation_event": revoke.id,
             "revoked_at": utc(revoke.time), "windows": windows, "alerts": alerts}
 
@@ -124,4 +138,7 @@ def summary(result: dict) -> str:
                      f"| HTTP {a['status']} | {a['token_id']} [{a['correlation_id']}]")
         if not a["inside_modeled_window"]:
             lines.append("    Observed success disagrees with the modeled time window or token audience.")
+        if a.get("password_reset_events"):
+            lines.append("    The access token was issued before these password resets: "
+                         + ", ".join(a["password_reset_events"]))
     return "\n".join(lines)

@@ -1,0 +1,20 @@
+{
+  "activityDateTime": "2026-12-03T18:20:55Z",
+  "activityDisplayName": "Update application – Certificates and secrets management",
+  "category": "ApplicationManagement",
+  "result": "success",
+  "targetResources": [
+    {
+      "type": "Application",
+      "id": "621dfaf9-a32d-44ca-9ea0-18ce9b6d3d78",
+      "displayName": "TokenGraph-Credential-Lab",
+      "modifiedProperties": [
+        {
+          "displayName": "KeyDescription",
+          "oldValue": "[\"[KeyIdentifier=3706d612-282b-4a0b-b337-c27322f173f9,KeyType=Password,KeyUsage=Verify,DisplayName=REMOVE]\",\"[KeyIdentifier=8f6027ac-d9fb-4bcd-b947-6fecb8a4c8a4,KeyType=Password,KeyUsage=Verify,DisplayName=KEEP-2]\",\"[KeyIdentifier=9488a699-68dd-4167-8806-13753e8e0227,KeyType=Password,KeyUsage=Verify,DisplayName=KEEP]\"]",
+          "newValue": "[\"[KeyIdentifier=8f6027ac-d9fb-4bcd-b947-6fecb8a4c8a4,KeyType=Password,KeyUsage=Verify,DisplayName=KEEP-2]\",\"[KeyIdentifier=3706d612-282b-4a0b-b337-c27322f173f9,KeyType=Password,KeyUsage=Verify,DisplayName=REMOVE]\",\"[KeyIdentifier=9488a699-68dd-4167-8806-13753e8e0227,KeyType=Password,KeyUsage=Verify,DisplayName=KEEP]\",\"[KeyIdentifier=a6899ecf-a7ac-4eba-86ba-e9372da1d141,KeyType=Password,KeyUsage=Verify,DisplayName=REMOVE-2]\"]"
+        }
+      ]
+    }
+  ]
+}

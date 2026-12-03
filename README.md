@@ -2,7 +2,7 @@
 
 TokenGraph is a tool for investigating suspicious activity in Microsoft accounts. It reads sign-in, email, app, and device logs and builds a timeline. An analyst can open each finding, check the records behind it, and test whether signing the user out would close every way back in.
 
-The tool runs on a local computer with sample data. It also estimates who would lose access if an analyst removed a device, a sign-in method, or an app credential. Cleanup commands run as simulations.
+TokenGraph runs locally. The sample cases let an analyst estimate who could lose access during cleanup. For a real Microsoft Entra app, TokenGraph can also read a saved audit event and verify exactly which credential was removed.
 
 **[See the four Azure investigations, policy results, and incident reports](docs/investigation-evidence.md)**
 
@@ -20,6 +20,8 @@ Signing Alex out left all three in place. In the simulation, removing them close
 **Try it.** Open the Azure Data Explorer query, sign in with a Microsoft account if prompted, and select **Run**. On the `KEY-B` row, open `UsersByCredential`. The sample lists zero users on the added secret (`KEY-B`) and 120 on the original (`KEY-PROD`). [Open the query in Azure](https://help.kusto.windows.net/Samples?web=1&autorun=false&querysrc=https%3A%2F%2Fraw.githubusercontent.com%2Fsfazliddinov385%2FTokenGraph-V3%2Fmain%2Fdocs%2Fqueries%2Fshared-app.kql) · [Read the KQL](docs/queries/shared-app.kql)
 
 **Live Entra result.** In a separate Microsoft Entra lab, both app secrets worked before cleanup. After the investigator deleted `REMOVE-2`, its next token request failed (HTTP 401). `KEEP-2` still signed in and read the app through Microsoft Graph (HTTP 200). This tested the app’s credentials. The 120-user count is from the simulation. [See the audit log and before-and-after screenshots](docs/azure-credential-investigation.md#what-changed-in-the-live-tenant)
+
+**Check the live result yourself.** Run the same check on two saved Entra audit records. It confirms the deletion and shows why the earlier addition fails the check. You can run it without an Azure account. [Commands and audit records](docs/azure-credential-investigation.md#check-the-audit-records-yourself)
 
 ## What else can it investigate?
 
@@ -156,6 +158,8 @@ The audit reads local JSON files that use a supported subset of Microsoft Graph 
 An access token lets an app call a service on someone’s behalf. In this case a user authorizes an agent, which calls a Model Context Protocol (MCP) service. A separate request using a token meant for a different service is denied (HTTP 403).
 
 In the sample, Alex’s session is revoked at **11:00 UTC**. Exchange confirms at **11:00:30** that it has enforced revocation for its token. At **11:18**, a different token for Microsoft Graph still downloads a file. It expires at **12:00 UTC**. The download’s tracking ID is `CORR-C2`. A denied mailbox request and another employee’s successful request serve as comparisons.
+
+If a capture also contains completed password resets, `exposure` links them to a successful call when the same account's access token was issued before the reset and used afterward for its intended service. Supply a `password_resets` list with the audit record ID (`id`), account (`account`), and timestamp with time zone (`time`) for each reset. The bundled case has no password-reset record. A successful resource call shows use of an existing access token. Whether a refresh token could obtain a new one is a separate question. [Microsoft's refresh-token revocation rules](https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens#token-revocation)
 
 The rule requires a token issued before revocation and a successful request strictly afterward. For a token that supports Continuous Access Evaluation (CAE), a service can acknowledge when it enforces revocation. Without a matching acknowledgement, the rule uses the token’s expiry as the cutoff. It flags a successful request after the cutoff as a discrepancy.
 

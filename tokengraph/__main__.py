@@ -10,8 +10,14 @@ from .kql_sample import scenario_query
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Trace phishing clicks to external mailbox forwarding.")
+    parser = argparse.ArgumentParser(description="Investigate Microsoft identity activity and verify credential changes.")
     commands = parser.add_subparsers(dest="command", required=True)
+    verify = commands.add_parser("verify-cleanup", help="Check a targeted credential removal in an Entra audit JSON file.")
+    verify.add_argument("path", type=Path)
+    verify.add_argument("--app", required=True, help="Application object ID from the audit target.")
+    verify.add_argument("--removed", required=True, help="Key ID of the credential selected for removal.")
+    verify.add_argument("--retained", required=True, help="Key ID of the credential expected to remain.")
+    verify.add_argument("--event-id", help="Select one directory audit event from a collection.")
     demo = commands.add_parser("demo", help="Run the bundled synthetic case.")
     demo.add_argument("--all", action="store_true", help="Run all four local scenarios.")
     demo.add_argument("--html", type=Path, help="Export the four-scenario report to a new HTML file (requires --all).")
@@ -40,7 +46,7 @@ def main() -> None:
     report.add_argument("--deliver-local", action="store_true", help="Deliver the four packets to a temporary local SIR mock.")
     exposure = commands.add_parser("exposure", help="Check token use after a simulated session revocation.")
     exposure.add_argument("path", type=Path, nargs="?", default=Path(__file__).with_name("scenario_c.json"))
-    for command in (demo, custom, bench, sessions, contain, audit, exposure, signals):
+    for command in (demo, custom, bench, sessions, contain, audit, exposure, signals, verify):
         command.add_argument("--json", action="store_true", help="Print the result as JSON.")
     args = parser.parse_args()
     if args.command == "demo" and args.html and not args.all:
@@ -67,6 +73,14 @@ def main() -> None:
             print(f"False alerts per 10,000 benign events: {score['false_alerts_per_10000_benign_events']:.2f}")
         return
     try:
+        if args.command == "verify-cleanup":
+            from .credential_audit import describe, verify_cleanup
+            document = json.loads(args.path.read_text(encoding="utf-8-sig"))
+            result = verify_cleanup(document, args.app, args.removed, args.retained, args.event_id)
+            print(json.dumps(result, indent=2) if args.json else describe(result))
+            if not result["verified"]:
+                parser.exit(1)
+            return
         if args.command == "signals":
             from .signals import BehaviorCapture, detect
             findings = detect(BehaviorCapture.read(args.path))

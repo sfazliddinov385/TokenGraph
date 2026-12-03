@@ -76,3 +76,19 @@ def test_duplicates_and_reordered_input(capture):
     capture.calls.append(capture.calls[0].model_copy(update={"status": 404}))
     with pytest.raises(ValueError, match="Conflicting records"):
         analyze(capture)
+
+
+def test_correlates_success_to_password_reset_and_revocation_only_with_evidence():
+    raw = json.loads(SAMPLE.read_bytes())
+    account = raw["revocation"]["account"]
+    raw["password_resets"] = [
+        {"id": "before-issue", "account": account, "time": "2026-11-19T10:50:00Z"},
+        {"id": "other-user", "account": "jo@northwind.example", "time": "2026-11-19T10:58:00Z"},
+        {"id": "after-call", "account": account, "time": "2026-11-19T11:19:00Z"},
+        {"id": "confirmed-reset", "account": account, "time": "2026-11-19T10:58:00Z"},
+    ]
+    result = analyze(ExposureCapture.model_validate(raw))
+    alert, = result["alerts"]
+    assert (alert["event_id"], alert["password_reset_events"]) == ("REQ-C2", ["confirmed-reset"])
+    raw["calls"][2]["status"] = 401
+    assert analyze(ExposureCapture.model_validate(raw))["alerts"] == []
