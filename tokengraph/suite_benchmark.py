@@ -113,9 +113,8 @@ def benchmark_all(seed=42):
 
 
 def format_score(score):
-    lines = [f"30-day four-scenario benchmark | seed {score['seed']} | {score['input_records']:,} records"]
+    lines = [f"Four-scenario regression test | seed {score['seed']} | {score['input_records']:,} generated records"]
     for rule, row in score["rules"].items():
         lines.append(f"{rule}: {row['correct']}/{row['expected']} expected findings; {len(row['false_evidence'])} extra")
-    lines.append(f"Precision {score['precision']:.2%} | recall {score['recall']:.2%} | "
-                 f"{score['false_alerts_per_10000_benign']:.2f} false alerts per 10,000 benign records")
+    lines.append(f"Matched {score['correct']} of {score['expected']} planted findings, with {score['false_alerts']} extra.")
     return "\n".join(lines)

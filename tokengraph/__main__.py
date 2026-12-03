@@ -67,11 +67,10 @@ def main() -> None:
         if args.json:
             print(json.dumps(score, indent=2))
         else:
-            print(f"30-day synthetic mailbox benchmark | Seed {args.seed}")
-            print(f"Events: {score['total_events']:,} ({score['benign_events']:,} benign)")
-            print(f"Planted incidents detected: {score['confirmed_findings']} / {score['planted_incidents']}")
-            print(f"False alerts: {len(score['false_alert_rule_ids'])}")
-            print(f"False alerts per 10,000 benign events: {score['false_alerts_per_10000_benign_events']:.2f}")
+            print(f"Mailbox regression test | Seed {args.seed} | checks the rule against its spec")
+            print(f"Planted chains caught: {score['confirmed_findings']} / {score['planted_incidents']}")
+            print(f"False alerts: {len(score['false_alert_rule_ids'])} across "
+                  f"{score['near_miss_chains']} near-miss chains")
         return
     try:
         if args.command == "verify-cleanup":
@@ -162,7 +161,7 @@ def main() -> None:
     for case in findings:
         print(f"\n{case['account']} | Session {case['session_id']}")
         print(f"  {case['click_time']}  Phishing click [{case['click_id']}]")
-        print(f"  {case['grant_time']}  Mail.ReadWrite granted to {case['app_id']} [{case['grant_id']}]")
+        print(f"  {case['grant_time']}  Mailbox access granted to {case['app_id']} [{case['grant_id']}]")
         print(f"  {case['rule_time']}  Forwarding to {case['forward_to']} [{case['rule_id']}]")
 
 

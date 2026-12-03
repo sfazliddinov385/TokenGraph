@@ -1,6 +1,10 @@
 {
   "tokengraph_rules": [
     {
+      "when": {"account_tier":["break_glass"]},
+      "decision":"block"
+    },
+    {
       "when": {"action":["remove_app_secret"],"key_usage":["in_use"]},
       "decision":"block"
     },

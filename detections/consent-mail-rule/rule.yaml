@@ -1,0 +1,77 @@
+id: 5f3b2c1e-7d4a-4c8e-9b1f-2a6d8e0c4b19
+name: Mailbox forwarding or concealment after app consent
+description: Links a user consent to a later Exchange rule change. Configure acceptedDomains before evaluating forwarding.
+version: 1.0.0
+kind: Scheduled
+severity: Medium
+queryFrequency: 1h
+queryPeriod: 3d
+triggerOperator: gt
+triggerThreshold: 0
+tactics: ["Collection","DefenseEvasion"]
+relevantTechniques: ["T1114.003","T1564.008"]
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes: ["AuditLogs"]
+  - connectorId: Office365
+    dataTypes: ["OfficeActivity"]
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Account
+customDetails:
+  SourceRecord: RuleRecord
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+query: |
+  let runEnd = bin(now(), 1h);
+  let runStart = runEnd - 1h;
+  let acceptedDomains = dynamic([]); // Set to the mailbox domains owned by the tenant (lowercase).
+  let approvedApps = dynamic([]); // Reviewed client application IDs (lowercase).
+  let hidingFolders = dynamic(["rss feeds","rss subscriptions","junk email","deleted items","conversation history"]);
+  let consents = AuditLogs
+  | extend ConsentIngested=ingestion_time()
+  | where TimeGenerated between ((runStart - 2d) .. runEnd)
+  | where OperationName =~ "Consent to application" and Result =~ "success"
+  | extend Account=tolower(tostring(InitiatedBy.user.userPrincipalName))
+  | where isnotempty(Account) and isnotempty(Id)
+  | mv-expand target=TargetResources
+  | mv-expand prop=target.modifiedProperties
+  | where tostring(prop.displayName) =~ "ConsentAction.Permissions"
+  | extend Permissions=tostring(prop.newValue)
+  | where Permissions matches regex @"(?i)\b(MailboxSettings\.ReadWrite|Mail\.ReadWrite|Mail\.Send|EWS\.AccessAsUser\.All)\b"
+  | mv-apply detail=AdditionalDetails on (
+      summarize ConsentAppId=take_anyif(tolower(tostring(detail.value)), tostring(detail.key) =~ "AppId")
+    )
+  | where isempty(ConsentAppId) or not(set_has_element(approvedApps, ConsentAppId))
+  | project ConsentTime=TimeGenerated, ConsentIngested, Account, ConsentAppId,
+            ConsentApp=tostring(target.displayName), ConsentRecord=Id, Permissions;
+  OfficeActivity
+  | extend RuleIngested=ingestion_time()
+  | where TimeGenerated between ((runStart - 1d) .. runEnd)
+  | where OfficeWorkload =~ "Exchange" and Operation in~ ("New-InboxRule","Set-InboxRule","Set-Mailbox")
+  | where ResultStatus in~ ("True","Succeeded","Success") and isnotempty(OfficeId)
+  | extend Account=tolower(coalesce(MailboxOwnerUPN, UserId))
+  | where isnotempty(Account)
+  | mv-apply p=todynamic(Parameters) on (
+      summarize params=make_bag(bag_pack(tolower(tostring(p.Name)), tostring(p.Value)))
+    )
+  | extend targets=tolower(strcat_delim(";", params.forwardto, params.forwardasattachmentto, params.redirectto,
+                                       params.forwardingsmtpaddress, params.forwardingaddress))
+  | extend domains=extract_all(@"@([a-z0-9.-]+)", targets)
+  | extend ExternalDomains=set_difference(coalesce(domains,dynamic([])), acceptedDomains),
+           Hides=tostring(params.deletemessage) =~ "true" or tostring(params.softdeletemessage) =~ "true"
+              or tostring(params.markasread) =~ "true" or set_has_element(hidingFolders,tolower(tostring(params.movetofolder)))
+  | where Hides or (array_length(acceptedDomains) > 0 and array_length(ExternalDomains) > 0)
+  | extend RuleAppId=tolower(coalesce(tostring(AppAccessContext.ClientAppId), ClientAppId, AppId))
+  | join kind=inner consents on Account
+  | where ConsentTime between ((TimeGenerated - 24h) .. TimeGenerated)
+  | extend SameApp=isnotempty(ConsentAppId) and ConsentAppId == RuleAppId
+  | extend ObservedAt=max_of(ConsentIngested, RuleIngested)
+  | summarize arg_max(ConsentTime, *) by OfficeId, SameApp
+  | extend MatchRank=toint(SameApp)
+  | summarize arg_max(MatchRank, *) by OfficeId
+  | where ObservedAt >= runStart and ObservedAt < runEnd
+  | project TimeGenerated, Account, RuleRecord=OfficeId, Operation, RuleName=tostring(params.name), ExternalDomains,
+            Hides, ConsentTime, ConsentRecord, Permissions, ConsentApp, ConsentAppId, RuleAppId, SameApp

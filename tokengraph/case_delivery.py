@@ -23,7 +23,7 @@ REVIEWS = {
     "revoke_session": "Verify the affected user. Revocation applies to the user's sign-in sessions.",
     "remove_device": "Confirm the rogue registration and resolve its directory object ID.",
     "remove_mfa": "Verify ownership, exact method ID and type. This command applies only to a Microsoft Authenticator method.",
-    "remove_app_secret": "Resolve the owning application object and key ID. Verify that no legitimate user relies on this key.",
+    "remove_app_secret": "Confirm the application and key ID. Check service principal sign-ins and verify dependencies with the app owner.",
     "review_grant": "Inspect the user's delegated grants and affected resource. Continue monitoring issued tokens until enforcement or expiry.",
     "disable_device": "Confirm ownership and corroborate the device finding before considering disablement. Review impact with the device owner.",
 }

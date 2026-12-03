@@ -95,4 +95,10 @@ def score_findings(seed: int, total_events: int, expected: set[Evidence], findin
 
 def benchmark(seed: int) -> dict:
     capture, expected = generate(seed)
-    return score_findings(seed, len(capture.events), expected, hunt(capture))
+    score = score_findings(seed, len(capture.events), expected, hunt(capture))
+    # Every scripted chain has exactly one grant. Chains that are not planted attacks are the
+    # near misses that could fool the rule. Lone background clicks can never trigger it.
+    chains = sum(1 for event in capture.events if event.kind == "grant")
+    score["near_miss_chains"] = chains - len(expected)
+    score["false_alerts_per_near_miss_chain"] = len(score["false_alert_rule_ids"]) / score["near_miss_chains"]
+    return score

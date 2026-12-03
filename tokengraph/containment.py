@@ -34,10 +34,14 @@ def simulate(capture: IdentityCapture, case: dict, opa: str | None) -> dict:
     actions = {session_node: ("revoke_session", case["signin_ids"][-1])}
     snapshots = {s.app: s for s in capture.app_snapshots}
     apps = {}
+    confirmations = {}
     for change in case["changes"]:
         kind, resource, app = change["kind"], change["resource"], change["app"]
         node = (kind, app if app else user, resource)
         actions.setdefault(node, (OPERATIONS[kind], change["id"]))
+        if change.get("confirmation_record"):
+            actions[node] = (OPERATIONS[kind], change["id"])
+            confirmations[node] = change["confirmation_record"]
         graph.add_edge(ROOT, node)
         if app:
             apps[app] = snapshots.get(app)
@@ -57,8 +61,9 @@ def simulate(capture: IdentityCapture, case: dict, opa: str | None) -> dict:
     session_only.remove_node(session_node)
     targeted = graph.copy()
     proposed = []
-    for node, (operation, evidence) in actions.items():
-        context = {"action": operation, "evidence": "matched", "confidence": "correlated",
+    for node, (operation, evidence) in sorted(actions.items(), key=lambda item: item[0] == session_node):
+        confidence = "confirmed" if node in confirmations else "correlated"
+        context = {"action": operation, "evidence": "matched", "confidence": confidence,
                    "account_tier": capture.account_tiers.get(user, "unknown"),
                    "app_tier": "unknown", "key_usage": "unknown"}
         snapshot = apps.get(node[1]) if operation == "remove_app_secret" else None
@@ -67,15 +72,18 @@ def simulate(capture: IdentityCapture, case: dict, opa: str | None) -> dict:
                 context["app_tier"] = "single"
             elif snapshot.active_users > 1:
                 context["app_tier"] = "shared"
-            usage = (snapshot.credential_users or {}).get(node[2])
-            if usage is not None:
-                context["key_usage"] = "in_use" if usage > 0 else "unused"
+            key = node[2]
+            if (snapshot.key_signins or {}).get(key, 0) or (snapshot.credential_users or {}).get(key, 0):
+                context["key_usage"] = "in_use"
+            elif key in snapshot.owner_verified_unused_keys and (snapshot.key_signins or {}).get(key) == 0:
+                context["key_usage"] = "unused"
         verdict = evaluate(context, opa)
         if verdict in {"allow", "review"}:
             # This copy projects the outcome if an analyst approves every review item.
             targeted.remove_node(node)
         proposed.append({"operation": operation, "type": node[0], "owner": node[1],
-                         "target": node[2], "source_event_id": evidence, "decision": verdict})
+                         "target": node[2], "source_event_id": evidence, "decision": verdict,
+                         "confidence": confidence, "confirmation_record": confirmations.get(node)})
     forbidden = {name: evaluate({"action": name, "evidence": "matched"}, opa)
                  for name in ("delete_app", "lock_account")}
     return {"account": user, "session": session, "mode": "dry_run",

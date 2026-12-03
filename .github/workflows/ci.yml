@@ -49,3 +49,6 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install .
       - run: python -m tokengraph.verify_activity_kql
+      - run: python -m pip install "PyYAML>=6,<7"
+      - name: Run native rules on synthetic records and check adjacent hourly windows
+        run: python tests/native/verify.py

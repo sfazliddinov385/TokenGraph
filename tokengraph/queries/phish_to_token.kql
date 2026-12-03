@@ -11,7 +11,7 @@ let clicks = events
     | where Kind == "click" and Verdict == "phishing"
     | project account, click_time = TimeGenerated, click_id = EventId;
 let grants = events
-    | where Kind == "grant" and isnotempty(SessionId) and array_index_of(Scopes, "Mail.ReadWrite") >= 0
+    | where Kind == "grant" and isnotempty(SessionId) and (array_index_of(Scopes, "Mail.ReadWrite") >= 0 or array_index_of(Scopes, "MailboxSettings.ReadWrite") >= 0)
     | project account, session_id = SessionId, app_id = AppId, grant_time = TimeGenerated, grant_id = EventId;
 events
 | where Kind == "inbox_rule" and isnotempty(ForwardTo) and isnotempty(SessionId)

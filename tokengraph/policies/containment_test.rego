@@ -25,7 +25,7 @@ test_in_use if {
 }
 
 test_protected if {
-	decision == "review" with input as object.union(base, {"account_tier": "break_glass"})
+	decision == "block" with input as object.union(base, {"account_tier": "break_glass"})
 }
 
 test_missing_evidence if {

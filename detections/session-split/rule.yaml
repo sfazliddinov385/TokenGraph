@@ -1,0 +1,67 @@
+id: bbf28d10-00e3-4128-b49b-a57e82edffab
+name: Directory change linked to a session on two networks
+description: Two successful sign-ins share a session. A directory change matches the same account and investigation window. Configure trustedAsns.
+version: 1.0.0
+kind: Scheduled
+severity: Medium
+queryFrequency: 1h
+queryPeriod: 3d
+triggerOperator: gt
+triggerThreshold: 0
+tactics: ["Persistence"]
+relevantTechniques: ["T1098.005","T1098.001"]
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes: ["AuditLogs","SigninLogs","AADNonInteractiveUserSignInLogs"]
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Account
+customDetails:
+  SourceRecord: ChangeRecord
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+query: |
+  let runEnd = bin(now(), 1h);
+  let runStart = runEnd - 1h;
+  let trustedAsns = dynamic([]); // Set to reviewed office and VPN ASNs.
+  let signins = union SigninLogs, AADNonInteractiveUserSignInLogs
+  | where TimeGenerated between ((runStart - 2d) .. runEnd)
+  | where ResultType == "0" and isnotempty(SessionId) and isnotempty(IPAddress) and isnotempty(Id)
+  | extend Account=tolower(UserPrincipalName), ASN=tolong(AutonomousSystemNumber)
+  | where isnotempty(Account) and ASN > 0
+  | project Account, SessionId, FirstTime=TimeGenerated, FirstId=Id, IPAddress, ASN, ClientAppUsed, FirstIngested=ingestion_time();
+  let splits = signins
+  | join kind=inner (signins | project Account, SessionId, SecondTime=FirstTime, SecondId=FirstId, IP2=IPAddress,
+                      ASN2=ASN, Client2=ClientAppUsed, SecondIngested=FirstIngested) on Account, SessionId
+  | where FirstTime < SecondTime or (FirstTime == SecondTime and strcmp(FirstId,SecondId) < 0)
+  | where SecondTime <= FirstTime + 15m and IPAddress != IP2 and ASN != ASN2
+  | where ClientAppUsed =~ "Browser" or Client2 =~ "Browser"
+  | where not(set_has_element(trustedAsns, ASN) and set_has_element(trustedAsns, ASN2))
+  | summarize FirstSeen=min(FirstTime), LastSeen=max(SecondTime), SplitIngested=min(max_of(FirstIngested, SecondIngested)),
+              FirstRecords=make_set(FirstId,20), SecondRecords=make_set(SecondId,20) by Account,SessionId;
+  AuditLogs
+  | where TimeGenerated between ((runStart - 1d) .. runEnd)
+  | where Result =~ "success" and isnotempty(Id)
+  | extend Account=tolower(tostring(InitiatedBy.user.userPrincipalName)), ChangeIngested=ingestion_time()
+  | where isnotempty(Account)
+  | mv-expand target=TargetResources
+  | extend Target=tostring(target.displayName), props=target.modifiedProperties
+  | where OperationName in~ ("Register device","Add device","User registered security info","Add service principal credentials")
+       or OperationName has "Certificates and secrets management"
+  | extend props=iff(coalesce(array_length(props),0)>0,props,dynamic([{}]))
+  | mv-apply prop=props on (
+      extend oldKeys=extract_all(@"(?i)KeyIdentifier=([0-9a-f-]+)", tostring(prop.oldValue)),
+             newKeys=extract_all(@"(?i)KeyIdentifier=([0-9a-f-]+)", tostring(prop.newValue))
+      | summarize AddedKeys=maxif(array_length(set_difference(coalesce(newKeys,dynamic([])),coalesce(oldKeys,dynamic([])))),
+                                  tostring(prop.displayName) =~ "KeyDescription")
+    )
+  | where OperationName !has "Certificates and secrets management" or AddedKeys > 0
+  | join kind=inner splits on Account
+  | where TimeGenerated between (FirstSeen .. (LastSeen + 24h))
+  | extend ObservedAt=max_of(SplitIngested,ChangeIngested)
+  | where ObservedAt >= runStart and ObservedAt < runEnd
+  | summarize arg_min(FirstSeen, *) by Id,Account,SessionId
+  | project TimeGenerated, Account, SessionId, FirstSeen, LastSeen, FirstRecords, SecondRecords, ChangeRecord=Id,
+            OperationName, Target, AuditIP=tostring(InitiatedBy.user.ipAddress)

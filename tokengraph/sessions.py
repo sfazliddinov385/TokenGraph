@@ -36,6 +36,8 @@ class Change(Record):
     kind: Literal["device", "mfa", "app_secret"]
     resource: Identifier
     app: Identifier | None = None
+    # A separate analyst verification record, when the audit event has been confirmed.
+    confirmation_record: Identifier | None = None
 
     @model_validator(mode="after")
     def check_owner(self):
@@ -51,6 +53,9 @@ class AppSnapshot(Record):
     roles: list[Identifier]
     # In this lab each legitimate user belongs to one credential cohort.
     credential_users: dict[Identifier, Annotated[int, Field(ge=0)]] | None = None
+    # Successful service principal sign-ins grouped by key within a reviewed observation window.
+    key_signins: dict[Identifier, Annotated[int, Field(ge=0)]] | None = None
+    owner_verified_unused_keys: set[Identifier] = Field(default_factory=set)
 
     @model_validator(mode="after")
     def check_cohort_total(self):

@@ -27,8 +27,10 @@ successful
 | where SecondTime <= TimeGenerated + 15m and IPAddress != SecondIP and ASN != SecondASN
 | where Client =~ "Browser" or SecondClient =~ "Browser"
 | where not(set_has_element(trusted_asns, ASN) and set_has_element(trusted_asns, SecondASN))
+// One window per session, including changes between the two sign-ins and the final 24h boundary.
+| summarize arg_min(TimeGenerated, Id), arg_max(SecondTime, SecondId) by Account, SessionId
 | join kind=inner changes on Account, SessionId
-| where ChangedAt >= SecondTime
+| where ChangedAt between (TimeGenerated .. (SecondTime + 24h))
 | join kind=leftouter usage_snapshot on App
 | project SessionId, FirstSignIn=Id, SecondSignIn=SecondId, MinutesApart=datetime_diff("minute", SecondTime, TimeGenerated),
           ChangedAt, Change, Target, AuditRecord, UsageRecord, UsersByCredential

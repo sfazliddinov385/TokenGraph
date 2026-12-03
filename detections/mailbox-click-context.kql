@@ -1,0 +1,9 @@
+// Optional Defender for Office 365 pivot after the mailbox finding.
+// Set the account and UTC consent time from the alert.
+let account = "analyst@lab.invalid";
+let consentTime = datetime(2026-01-15T09:30:00Z);
+UrlClickEvents
+| where TimeGenerated between ((consentTime - 2h) .. consentTime)
+| where AccountUpn =~ account
+| project TimeGenerated, AccountUpn, Url, ActionType, ThreatTypes, NetworkMessageId
+| order by TimeGenerated asc
