@@ -4,6 +4,10 @@
 
 TokenGraph helps a security analyst investigate a possible Microsoft 365 account takeover. It links suspicious sign-ins to mailbox changes, newly added credentials, and activity after sign-out. Each finding includes the IDs of the records that triggered it.
 
+[![Azure Log Analytics shows the three changes linked to session S-B.](docs/evidence/04-azure-session-detection.png)](docs/evidence/04-azure-session-detection.png)
+
+*Azure Log Analytics returned three changes linked to session S-B in the synthetic replay.*
+
 [Project results, screenshots, and test output](docs/project-results.md)
 
 ## The problem
