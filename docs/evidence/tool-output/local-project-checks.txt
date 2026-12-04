@@ -1,0 +1,23 @@
+$ python -m pytest -q
+........................................................................ [ 63%]
+..........................................                               [100%]
+114 passed in 24.85s
+
+$ ruff check tokengraph tests scripts
+All checks passed!
+
+$ python -m tokengraph demo --all
+A. Mailbox forwarding
+  A rule on alex@northwind.example forwards to archive@outside.example [EMAIL-101, AUDIT-201, EXCH-304]
+B. Suspicious session and shared-app cleanup
+  Session revocation left 3 entry points. Reviewed cleanup left 0.
+  operations-sync: 120 modeled users retain access [SNAP-B].
+C. Delegated access after revocation
+  alex@northwind.example -> SESSION-C -> records-agent -> api://records-mcp -> TOKEN-GRAPH-C -> Microsoft Graph
+  Scopes outside baseline: Sites.Read.All [BASE-C]
+  Token audience differed from requested service [MCP-C2, HTTP 403].
+  Download file at 2026-11-19T11:18:00Z, 18 minutes after revocation [CORR-C2].
+D. Windows device and cloud sign-ins
+  Possible device token replay on DEV-FIN-04: windows on the managed network, linux on the external network [WAM-D1, CLOUD-D1, CORR-D1].
+  before.json: gap, gap (finite model + Z3)
+  after.json: covered, covered (finite model + Z3)
