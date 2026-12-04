@@ -4,10 +4,10 @@ import json
 import duckdb
 
 from . import FIXTURES
-from .ca_audit import FIXTURES as CA_EXAMPLES
+from .experiments.ca_audit import FIXTURES as CA_EXAMPLES
 from .events import Capture
 from .handoff import PLAN, packet, save_packet
-from .policy_coverage import compare
+from .experiments.policy_coverage import compare
 from .showcase import run
 
 
@@ -171,6 +171,6 @@ def export_suite(output, deliver=False):
     paths = {case:save_packet(output, "TG-"+case, packet_files(case,result)) for case,result in cases.items()}
     result = {"packets":{case:str(path.resolve()) for case,path in paths.items()}}
     if deliver:
-        from .sir_mock import deliver_suite
+        from .experiments.sir_mock import deliver_suite
         result["receipts"] = deliver_suite([json.loads((p/"servicenow.json").read_bytes()) for p in paths.values()])
     return result

@@ -38,6 +38,8 @@ python -m tokengraph demo --all
 
 [Windows setup and commands](docs/local-lab.md#run-it-on-windows) · [Native rule setup and analyst checks](docs/native-detections.md) · [Credential audit and screenshots](docs/azure-credential-investigation.md)
 
+Analyst runbooks cover [mailbox changes](detections/consent-mail-rule/README.md), [suspicious sessions](detections/session-split/README.md), [Graph activity](detections/post-revocation/README.md), and [device sign-ins](detections/device-token/README.md). [Design decisions](docs/design-decisions.md)
+
 ## Regression tests
 
 The mailbox test caught 10 planted cases. One of 181 non-attack workflows also raised an alert. The other eight checks each had one planted case. These numbers describe generated data. [Evaluation and known misses](docs/evaluation.md)

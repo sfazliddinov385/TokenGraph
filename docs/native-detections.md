@@ -27,7 +27,7 @@ The schedule runs hourly. The query uses the last completed UTC hour of ingestio
 
 ## Review an app credential
 
-The [credential usage query](../detections/credential-usage.kql) groups service principal sign-ins by key ID and credential type. Match the key ID to the app owner's inventory. An empty result can mean missing logs, an infrequent job, or no sign-ins in the window. Both credentials were used in the published Entra test. That test measured fresh authentication after deletion. The behavior of tokens issued before deletion remains unmeasured in the live lab.
+The [credential usage query](../detections/credential-usage.kql) groups service principal sign-ins by key ID and credential type. Match the key ID to the app owner's inventory. An empty result can mean missing logs, an infrequent job, or no sign-ins in the window. Both credentials were used in the published Entra test. The public evidence documents fresh authentication after deletion. Determining how long an existing app session can continue requires separate observations from that client.
 
 The local model still accepts old captures. A matched change goes to review unless the capture carries a separate analyst `confirmation_record`. Break-glass accounts block the modeled actions. Positive key use blocks removal. For a key to qualify as unused in the model, the snapshot needs both a zero count in `key_signins` and explicit app-owner verification in `owner_verified_unused_keys`. A shared app still requires review. The proposed sequence lists removals before final session revocation. An active incident may require immediate revocation and another check after cleanup. The model itself changes no accounts.
 

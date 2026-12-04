@@ -20,7 +20,7 @@ requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["tokengraph"]
+packages = ["tokengraph", "tokengraph.experiments"]
 
 [tool.setuptools.package-data]
 tokengraph = ["fixtures/*.sql", "fixtures/*.json", "*.ps1", "queries/*.kql", "policies/*.rego", "policies/*.json", "ca_examples/*.json"]

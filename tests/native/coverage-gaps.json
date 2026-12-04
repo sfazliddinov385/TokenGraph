@@ -1,0 +1,6 @@
+{
+  "consent-mail-rule": {"table": "OfficeActivity", "column": "Operation", "value": "UpdateInboxRules"},
+  "session-split": {"table": "SigninLogs", "column": "SessionId", "value": ""},
+  "post-revocation": {"table": "MicrosoftGraphActivityLogs", "column": "TokenIssuedAt", "value": null},
+  "device-token": {"table": "SigninLogs", "column": "DeviceDetail", "value": {"operatingSystem": "Windows", "isManaged": true}}
+}

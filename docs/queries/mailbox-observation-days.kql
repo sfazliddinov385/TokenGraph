@@ -1,0 +1,22 @@
+// Select a portal time range covering at least the last 15 days.
+// Both native tables are required. Replace the example mailbox with the approved lab UPN.
+let studyEnd = startofday(now());
+let studyStart = studyEnd - 14d;
+let studyMailboxes = dynamic(["analyst@lab.invalid"]);
+let days = range Day from studyStart to (studyEnd - 1d) step 1d;
+let byMailbox = OfficeActivity
+| where TimeGenerated >= studyStart and TimeGenerated < studyEnd
+| where OfficeWorkload =~ "Exchange"
+| extend Mailbox=tolower(tostring(MailboxOwnerUPN))
+| where Mailbox in (studyMailboxes)
+| summarize Events=count() by Day=startofday(TimeGenerated), Mailbox
+| summarize ExchangeRows=sum(Events), ActiveMailboxes=count() by Day;
+let audit = AuditLogs
+| where TimeGenerated >= studyStart and TimeGenerated < studyEnd
+| summarize TenantDirectoryRows=count() by Day=startofday(TimeGenerated);
+days
+| join kind=leftouter byMailbox on Day
+| join kind=leftouter audit on Day
+| project Day, ActiveMailboxes=coalesce(ActiveMailboxes, tolong(0)),
+          ExchangeRows=coalesce(ExchangeRows, tolong(0)), TenantDirectoryRows=coalesce(TenantDirectoryRows, tolong(0))
+| order by Day asc
