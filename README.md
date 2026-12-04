@@ -4,6 +4,8 @@
 
 TokenGraph helps a security analyst investigate a possible Microsoft 365 account takeover. It links suspicious sign-ins to mailbox changes, newly added credentials, and activity after sign-out. Each finding includes the IDs of the records that triggered it.
 
+[Project results, screenshots, and test output](docs/project-results.md)
+
 ## The problem
 
 Signing someone out can leave an inbox rule forwarding their mail or an added credential giving access to an app. Removing the wrong credential can also interrupt a working service.
