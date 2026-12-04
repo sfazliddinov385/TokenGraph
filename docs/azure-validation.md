@@ -23,3 +23,17 @@ TokenGraphReplay_CL
 ```
 
 The test covers detection queries over replayed data. Containment and Conditional Access outcomes were tested separately in the local simulator.
+
+## Reproduce the stored replay
+
+The [replay verifier](../scripts/azure_replay.py) rebuilds the 32 B–D records from the checked-in fixtures. The [screenshot 04 query](queries/session-changes-replay.kql) adds directory changes to the pair of sign-ins. Its one-day filter reflects the original run. For retained historical rows, use the original run time as the KQL clock. [Scenario A has its own query and control](scenario-a-validation.md).
+
+Run these from the repository in Azure Cloud Shell Bash or another environment with Python and Azure CLI. The first two commands work offline. The third reads an existing workspace using your current Azure subscription.
+
+```sh
+python scripts/azure_replay.py build
+python scripts/azure_replay.py kql
+python scripts/azure_replay.py verify --group YOUR_GROUP --workspace YOUR_WORKSPACE
+```
+
+For a fresh synthetic replay in your own workspace, use the existing `TokenGraphReplay_CL` table and a data collection rule routing `Custom-TokenGraphReplay_CL` to it. Grant the uploader the required ingestion access on that rule. Run `python scripts/azure_replay.py send --group YOUR_GROUP --workspace YOUR_WORKSPACE --dcr YOUR_DCR` once. Use a clean working directory for receipts and supply the script's absolute path if running outside the repository. The upload writes a local receipt before sending. After ingestion, run `verify` to check all stored records, their relative timestamps and the three expected findings.

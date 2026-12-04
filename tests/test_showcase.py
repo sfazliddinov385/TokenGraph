@@ -76,6 +76,16 @@ def test_hybrid_near_misses(change):
     assert not correlate(HybridCapture.model_validate(raw))
 
 
+def test_hybrid_device_ids_match_without_regard_to_letter_case():
+    # The KQL versions lowercase both device IDs. The local detector must link the same records.
+    raw = json.loads((FIXTURES / "scenario_d.json").read_bytes())
+    raw["endpoint"][0]["device"] = "dev-fin-04"
+    finding, = correlate(HybridCapture.model_validate(raw))
+    assert (finding["endpoint_event"], finding["cloud_event"]) == ("WAM-D1", "CLOUD-D1")
+    raw["endpoint"][0]["device"] = "dev-fin-05"
+    assert not correlate(HybridCapture.model_validate(raw))
+
+
 def test_hybrid_window_and_deduplication():
     d = HybridCapture.read(FIXTURES / "scenario_d.json")
     d.cloud[0].time = d.endpoint[0].time + timedelta(minutes=10)

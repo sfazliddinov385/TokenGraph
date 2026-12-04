@@ -41,13 +41,15 @@ def correlate(capture: HybridCapture) -> list[dict]:
     devices = defaultdict(list)
     for dev in by_id(capture.endpoint).values():
         if dev.os_family == "windows" and any(dev.ip in n for n in capture.managed_networks):
-            devices[dev.account, dev.device].append(dev)
+            # Sources report the same device ID in different letter case. The KQL lowercases both sides.
+            devices[dev.account, dev.device.casefold()].append(dev)
     findings = []
     for login in sorted(by_id(capture.cloud).values(), key=lambda r: (r.time, r.id)):
         if (login.result != "success" or login.token_type != "primaryRefreshToken"
                 or login.os_family == "unknown" or any(login.ip in n for n in capture.managed_networks)):
             continue
-        matches = [dev for dev in devices[login.account, login.device] if dev.os_family != login.os_family
+        candidates = devices.get((login.account, login.device.casefold()), [])
+        matches = [dev for dev in candidates if dev.os_family != login.os_family
                    and abs(dev.time - login.time) <= timedelta(minutes=10)]
         if matches:
             dev = min(matches, key=lambda r: (abs(r.time - login.time), r.id))

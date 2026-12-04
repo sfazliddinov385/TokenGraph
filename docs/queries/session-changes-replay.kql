@@ -1,0 +1,22 @@
+// Query transcribed from the published Scenario B screenshot. Times below are replay times.
+let replay = TokenGraphReplay_CL | where RunId == "tokengraph-v3-bcd-01" and Scenario == "B";
+let trusted_asns = dynamic([64512, 64513]);
+let matched = replay
+| where SourceTable == "signins" and TimeGenerated >= ago(1d) and tostring(Payload.ResultType) == "0"
+| project account=tolower(tostring(Payload.UserPrincipalName)), SessionId=tostring(Payload.SessionId), id=EventId,
+          ts=TimeGenerated, ip=tostring(Payload.IPAddress), asn=tolong(Payload.AutonomousSystemNumber), client=tolower(tostring(Payload.ClientAppUsed))
+| where isnotempty(id) and isnotempty(account) and isnotempty(SessionId) and isnotempty(ip) and asn > 0;
+let alerts = matched
+| join kind=inner (matched | project account, SessionId, id2=id, ts2=ts, ip2=ip, asn2=asn, client2=client) on account, SessionId
+| where ts < ts2 or (ts == ts2 and strcmp(id,id2) < 0)
+| where ts2 <= ts + 15m and ip != ip2 and asn != asn2
+| where client == "browser" or client2 == "browser"
+| where not(set_has_element(trusted_asns,asn) and set_has_element(trusted_asns,asn2))
+| distinct account, SessionId, id, id2, ts, ts2;
+alerts
+| join kind=inner (replay | where isnotempty(tostring(Payload.kind))
+    | project account=tolower(tostring(Payload.user)), SessionId=tostring(Payload.session), Change=tostring(Payload.kind),
+              Target=tostring(Payload.resource), AuditRecord=EventId, ChangedAt=TimeGenerated) on account, SessionId
+| where ChangedAt >= ts2
+| order by ChangedAt asc
+| project Session=SessionId, SignIns=strcat(id," / ",id2," (",datetime_diff("minute",ts2,ts)," min)"), Change, Target, AuditRecord

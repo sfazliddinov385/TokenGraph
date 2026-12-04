@@ -8,7 +8,7 @@ On December 3, 2026, Azure Log Analytics ran the four investigations below again
 | [B. Shared app](#b-shared-app) | Which credential can be removed while the app keeps working? |
 | [C. Download after sign-out](#c-download-after-sign-out) | Did an app still use a token after the session was revoked? |
 | [D. Windows and cloud sign-ins](#d-windows-and-cloud-sign-ins) | Why did one device ID appear on two operating systems? |
-| [Policy checks and detection accuracy](#policy-checks-and-detection-accuracy) | Which cleanup actions passed review, and how often did the detectors get the right answer? |
+| [Policy checks and generated benchmarks](#policy-checks-and-generated-benchmarks) | Which cleanup actions passed review, and how often did the detectors get the right answer? |
 | [Incident reports and tickets](#incident-reports-and-tickets) | What does an analyst receive after a finding? |
 
 ## A. Mailbox forwarding
@@ -41,7 +41,7 @@ The Windows record placed `DEV-FIN-04` on a managed network at **14:00 UTC**. Th
 
 The workspace queries above read `TokenGraphMailbox_CL` or `TokenGraphReplay_CL`. To rerun them in that workspace, include December 3, 2026 UTC in the time range while the records are retained. Cases C and D display the original event times inside those stored records. [Record counts and validation](azure-validation.md)
 
-## Policy checks and detection accuracy
+## Policy checks and generated benchmarks
 
 | What ran | What it returned | Inspect the output |
 |---|---|---|

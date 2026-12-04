@@ -1,7 +1,7 @@
 id: 9a987ec7-dafd-489f-bd1b-c801f9eb903c
 name: Successful Graph request after session revocation
 description: A Graph request succeeded after a user revocation using a token issued before the revocation.
-version: 1.0.0
+version: 1.1.0
 kind: Scheduled
 severity: Medium
 queryFrequency: 1h
@@ -22,26 +22,42 @@ entityMappings:
         columnName: Account
 customDetails:
   SourceRecord: RequestId
+  Revocation: RevocationRecord
+  Requests: RequestCount
 eventGroupingSettings:
   aggregationKind: AlertPerResult
 query: |
   let runEnd = bin(now(), 1h);
   let runStart = runEnd - 1h;
+  let horizon = runEnd - 2d;
   let revocations = AuditLogs
-  | where TimeGenerated between ((runStart - 2d) .. runEnd)
+  | where TimeGenerated between ((horizon - 1d) .. runEnd)
+  | where ingestion_time() < runEnd
   | where OperationName =~ "Update StsRefreshTokenValidFrom Timestamp" and Result =~ "success" and isnotempty(Id)
   | mv-expand target=TargetResources
   | extend UserId=tolower(tostring(target.id)), Account=tolower(tostring(target.userPrincipalName))
   | where isnotempty(UserId)
   | project UserId, Account, RevokedAt=TimeGenerated, RevocationRecord=Id, RevocationIngested=ingestion_time();
-  MicrosoftGraphActivityLogs
-  | where TimeGenerated between ((runStart - 1d) .. runEnd)
+  let candidates = MicrosoftGraphActivityLogs
+  | where TimeGenerated between (horizon .. runEnd)
+  | where ingestion_time() < runEnd
   | where ResponseStatusCode between (200 .. 299) and isnotempty(UserId) and isnotempty(RequestId)
   | extend UserId=tolower(UserId), RequestIngested=ingestion_time()
   | join kind=inner revocations on UserId
   | where TimeGenerated > RevokedAt and TimeGenerated <= RevokedAt + 24h and TokenIssuedAt < RevokedAt
-  | summarize arg_max(RevokedAt, *) by UserId, RequestId
-  | extend ObservedAt=max_of(RequestIngested, RevocationIngested)
-  | where ObservedAt >= runStart and ObservedAt < runEnd
-  | project TimeGenerated, Account, UserId, RevocationRecord, RevokedAt, RequestId, TokenIssuedAt, AppId,
-            SessionId, RequestMethod, ResourcePath=tostring(parse_url(RequestUri).Path), ResponseStatusCode
+  | extend ObservedAt=max_of(RequestIngested, RevocationIngested);
+  let firstMatches = candidates | summarize FirstMatch=min(ObservedAt) by UserId, RequestId;
+  candidates
+  | join kind=inner firstMatches on UserId, RequestId
+  | where ObservedAt == FirstMatch
+  | extend RevocationOrder=strcat(format_datetime(RevokedAt,'yyyyMMddHHmmssfffffff'), RevocationRecord)
+  | summarize arg_max(RevocationOrder, *) by UserId, RequestId
+  | where RevokedAt >= horizon
+  | extend RequestOrder=strcat(format_datetime(TimeGenerated,'yyyyMMddHHmmssfffffff'), RequestId)
+  | summarize FirstObserved=min(FirstMatch), RequestCount=count(), RequestIds=make_set(RequestId,20),
+              LastRequestAt=max(TimeGenerated), arg_min(RequestOrder, *)
+          by UserId, RevocationRecord, AppId
+  | where FirstObserved >= runStart and FirstObserved < runEnd
+  | project TimeGenerated, Account, UserId, RevocationRecord, RevokedAt, RequestId, RequestCount, RequestIds,
+            LastRequestAt, TokenIssuedAt, AppId, SessionId, RequestMethod,
+            ResourcePath=tostring(parse_url(RequestUri).Path), ResponseStatusCode

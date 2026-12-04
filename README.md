@@ -6,7 +6,7 @@ TokenGraph helps a security analyst investigate a possible Microsoft 365 account
 
 [![Azure Log Analytics shows the three changes linked to session S-B.](docs/evidence/04-azure-session-detection.png)](docs/evidence/04-azure-session-detection.png)
 
-*Azure Log Analytics returned three changes linked to session S-B in the synthetic replay.*
+*Azure Log Analytics returned three changes linked to session S-B in the synthetic replay. [Run the query shown above](docs/queries/session-changes-replay.kql).*
 
 [Project results, screenshots, and test output](docs/project-results.md)
 
@@ -16,7 +16,7 @@ Signing someone out can leave an inbox rule forwarding their mail or an added cr
 
 ## The solution
 
-Four scheduled Microsoft Sentinel rules look for the events below. The incident report shows the supporting records. A separate local tool compares cleanup options before an analyst acts.
+Four scheduled Microsoft Sentinel rules look for the events below. The four queries passed hosted fixture checks, including late arrivals. Live alert validation is still open. The incident report shows the supporting records. A separate local tool compares cleanup options before an analyst acts.
 
 | Investigation | What brings it to an analyst | ATT&CK context |
 |---|---|---|
@@ -50,4 +50,4 @@ Analyst runbooks cover [mailbox changes](detections/consent-mail-rule/README.md)
 
 The mailbox test caught 10 planted cases. One of 181 non-attack workflows also raised an alert. The other eight checks each had one planted case. These numbers describe generated data. [Evaluation and known misses](docs/evaluation.md)
 
-[Four investigations in Azure Logs](docs/investigation-evidence.md) · [Local policy checks, ticket export, and other tools](docs/local-lab.md#commands-and-rule-details)
+[Four investigations in Azure Logs](docs/investigation-evidence.md) · [Experiments and local tools](docs/local-lab.md#commands-and-rule-details)

@@ -28,6 +28,35 @@
             "value": "app-a"
           }
         ]
+      },
+      {
+        "TimeGenerated": "2026-01-15T09:58:00Z",
+        "Id": "nearer-consent",
+        "OperationName": "Consent to application",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "userPrincipalName": "analyst@lab.invalid"
+          }
+        },
+        "TargetResources": [
+          {
+            "displayName": "Test mail app",
+            "modifiedProperties": [
+              {
+                "displayName": "ConsentAction.Permissions",
+                "newValue": "Scope: MailboxSettings.ReadWrite"
+              }
+            ]
+          }
+        ],
+        "AdditionalDetails": [
+          {
+            "key": "AppId",
+            "value": "app-a"
+          }
+        ],
+        "FixtureArrival": "2026-01-15T12:01:00Z"
       }
     ],
     "OfficeActivity": [
@@ -111,6 +140,37 @@
         "ClientAppId": "app-a",
         "Parameters": "[{\"Name\":\"DeleteMessage\",\"Value\":\"True\"}]",
         "MailboxOwnerUPN": "other@lab.invalid"
+      },
+      {
+        "OfficeId": "late-rule",
+        "TimeGenerated": "2026-01-15T10:01:00Z",
+        "OfficeWorkload": "Exchange",
+        "Operation": "New-InboxRule",
+        "ResultStatus": "True",
+        "UserId": "analyst@lab.invalid",
+        "ClientAppId": "app-a",
+        "Parameters": "[{\"Name\":\"ForwardTo\",\"Value\":\"name@partner.invalid\"}]",
+        "FixtureArrival": "2026-01-15T12:20:00Z"
+      },
+      {
+        "OfficeId": "delegated",
+        "TimeGenerated": "2026-01-15T10:01:00Z",
+        "OfficeWorkload": "Exchange",
+        "Operation": "Set-Mailbox",
+        "ResultStatus": "True",
+        "UserId": "admin@lab.invalid",
+        "ClientAppId": "app-a",
+        "Parameters": "[{\"Name\": \"Identity\", \"Value\": \"analyst@lab.invalid\"}, {\"Name\": \"ForwardingSmtpAddress\", \"Value\": \"name@partner.invalid\"}]"
+      },
+      {
+        "OfficeId": "unresolved-owner",
+        "TimeGenerated": "2026-01-15T10:01:00Z",
+        "OfficeWorkload": "Exchange",
+        "Operation": "Set-Mailbox",
+        "ResultStatus": "True",
+        "UserId": "analyst@lab.invalid",
+        "ClientAppId": "app-a",
+        "Parameters": "[{\"Name\": \"Identity\", \"Value\": \"alias\"}, {\"Name\": \"ForwardingSmtpAddress\", \"Value\": \"name@partner.invalid\"}]"
       }
     ]
   },
@@ -123,6 +183,9 @@
     ],
     "read": [
       "consent"
+    ],
+    "delegated": [
+      "consent"
     ]
   },
   "evidence": [
@@ -132,5 +195,19 @@
     "acceptedDomains": [
       "lab.invalid"
     ]
-  }
+  },
+  "checks": [
+    {
+      "end": "2026-01-15T13:00:00Z",
+      "expected": {
+        "late-rule": [
+          "nearer-consent"
+        ]
+      }
+    },
+    {
+      "end": "2026-01-15T14:00:00Z",
+      "expected": {}
+    }
+  ]
 }

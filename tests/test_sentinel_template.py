@@ -1,5 +1,7 @@
+import importlib.util
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -38,3 +40,19 @@ def test_all_rules_render_with_tenant_settings_and_stable_ids(tmp_path):
 def test_invalid_configuration_stops_before_writing(tmp_path, bad):
     result, output = render(SETTINGS | bad, tmp_path)
     assert result.returncode != 0 and not output.exists()
+
+
+def test_reworded_placeholder_stops_the_render(tmp_path, monkeypatch):
+    # Without this check the device rule would deploy with an empty network list and never match.
+    spec = importlib.util.spec_from_file_location("sentinel_template", ROOT / "scripts/sentinel_template.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert len(module.template(SETTINGS)["resources"]) == 4
+    shutil.copytree(ROOT / "detections", tmp_path / "detections")
+    rule = tmp_path / "detections/device-token/rule.yaml"
+    text = rule.read_text(encoding="utf-8")
+    assert "let managedRanges = dynamic([]);" in text
+    rule.write_text(text.replace("let managedRanges = dynamic([]);", "let managedRanges=dynamic([]);"), encoding="utf-8")
+    monkeypatch.setattr(module, "ROOT", tmp_path)
+    with pytest.raises(ValueError, match="managedRanges"):
+        module.template(SETTINGS)
