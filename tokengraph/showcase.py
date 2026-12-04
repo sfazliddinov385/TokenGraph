@@ -5,7 +5,7 @@ from html import escape
 import json
 
 from . import FIXTURES
-from .ca_audit import FIXTURES as CA_EXAMPLES, audit_snapshot
+from .experiments.ca_audit import FIXTURES as CA_EXAMPLES, audit_snapshot
 from .containment import simulate
 from .detector import hunt
 from .events import Capture

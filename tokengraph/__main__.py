@@ -115,9 +115,9 @@ def main() -> None:
             print(json.dumps(result, indent=2) if args.json else summary(result))
             return
         if args.command == "audit-ca":
-            from .ca_audit import FIXTURES as CA_EXAMPLES, audit_snapshot, display
+            from .experiments.ca_audit import FIXTURES as CA_EXAMPLES, audit_snapshot, display
             if args.extended:
-                from .policy_coverage import compare
+                from .experiments.policy_coverage import compare
                 print(display(compare(args.path, args.require_z3), args.json))
                 return
             paths = [args.path] if args.path else [CA_EXAMPLES / "before.json", CA_EXAMPLES / "after.json"]

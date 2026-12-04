@@ -1,0 +1,11 @@
+// Required native inputs. A missing table must be investigated explicitly.
+// Use a portal time range covering this period. Each delay is relative to the recorded event time.
+union withsource=Source AuditLogs, OfficeActivity, SigninLogs, AADNonInteractiveUserSignInLogs, MicrosoftGraphActivityLogs
+| where TimeGenerated >= ago(14d)
+| extend DelaySeconds=datetime_diff("second", ingestion_time(), TimeGenerated)
+| summarize Records=count(), MissingDelay=countif(isnull(DelaySeconds)), NegativeDelay=countif(DelaySeconds < 0),
+            P50Seconds=percentile(iff(DelaySeconds >= 0, DelaySeconds, long(null)), 50),
+            P95Seconds=percentile(iff(DelaySeconds >= 0, DelaySeconds, long(null)), 95),
+            MaxSeconds=max(iff(DelaySeconds >= 0, DelaySeconds, long(null)))
+  by Source
+| order by Source asc
