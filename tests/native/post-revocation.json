@@ -36,6 +36,25 @@
             "userPrincipalName": "analyst@lab.invalid"
           }
         ]
+      },
+      {
+        "Id": "nearer-revoke",
+        "TimeGenerated": "2026-01-15T10:12:00Z",
+        "OperationName": "Update StsRefreshTokenValidFrom Timestamp",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "userPrincipalName": "analyst@lab.invalid",
+            "ipAddress": "198.51.100.4"
+          }
+        },
+        "TargetResources": [
+          {
+            "id": "user-1",
+            "userPrincipalName": "analyst@lab.invalid"
+          }
+        ],
+        "FixtureArrival": "2026-01-15T12:20:00Z"
       }
     ],
     "MicrosoftGraphActivityLogs": [
@@ -46,7 +65,8 @@
         "ResponseStatusCode": 200,
         "TokenIssuedAt": "2026-01-15T09:50:00Z",
         "RequestMethod": "GET",
-        "RequestUri": "https://graph.microsoft.com/v1.0/me"
+        "RequestUri": "https://graph.microsoft.com/v1.0/me",
+        "AppId": "app-a"
       },
       {
         "TimeGenerated": "2026-01-15T10:45:00Z",
@@ -55,7 +75,8 @@
         "ResponseStatusCode": 200,
         "TokenIssuedAt": "2026-01-15T10:10:00Z",
         "RequestMethod": "GET",
-        "RequestUri": "https://graph.microsoft.com/v1.0/me"
+        "RequestUri": "https://graph.microsoft.com/v1.0/me",
+        "AppId": "app-a"
       },
       {
         "TimeGenerated": "2026-01-15T10:40:00Z",
@@ -64,7 +85,8 @@
         "ResponseStatusCode": 200,
         "TokenIssuedAt": "2026-01-15T10:35:00Z",
         "RequestMethod": "GET",
-        "RequestUri": "https://graph.microsoft.com/v1.0/me"
+        "RequestUri": "https://graph.microsoft.com/v1.0/me",
+        "AppId": "app-a"
       },
       {
         "TimeGenerated": "2026-01-15T10:42:00Z",
@@ -73,7 +95,8 @@
         "ResponseStatusCode": 401,
         "TokenIssuedAt": "2026-01-15T09:55:00Z",
         "RequestMethod": "GET",
-        "RequestUri": "https://graph.microsoft.com/v1.0/me"
+        "RequestUri": "https://graph.microsoft.com/v1.0/me",
+        "AppId": "app-a"
       },
       {
         "TimeGenerated": "2026-01-15T10:42:00Z",
@@ -82,20 +105,112 @@
         "ResponseStatusCode": 200,
         "TokenIssuedAt": "2026-01-15T09:55:00Z",
         "RequestMethod": "GET",
-        "RequestUri": "https://graph.microsoft.com/v1.0/me"
+        "RequestUri": "https://graph.microsoft.com/v1.0/me",
+        "AppId": "app-a"
+      },
+      {
+        "TimeGenerated": "2026-01-15T10:21:00Z",
+        "RequestId": "burst",
+        "UserId": "user-1",
+        "ResponseStatusCode": 200,
+        "TokenIssuedAt": "2026-01-15T09:50:00Z",
+        "RequestMethod": "GET",
+        "RequestUri": "https://graph.microsoft.com/v1.0/me",
+        "AppId": "app-a"
+      },
+      {
+        "TimeGenerated": "2026-01-15T10:18:00Z",
+        "RequestId": "req1",
+        "UserId": "user-1",
+        "ResponseStatusCode": 200,
+        "TokenIssuedAt": "2026-01-15T09:50:00Z",
+        "RequestMethod": "GET",
+        "RequestUri": "https://graph.microsoft.com/v1.0/me",
+        "AppId": "app-a"
+      },
+      {
+        "TimeGenerated": "2026-01-15T10:18:00Z",
+        "RequestId": "second-app",
+        "UserId": "user-1",
+        "ResponseStatusCode": 200,
+        "TokenIssuedAt": "2026-01-15T09:50:00Z",
+        "RequestMethod": "GET",
+        "RequestUri": "https://graph.microsoft.com/v1.0/me",
+        "AppId": "app-b"
+      },
+      {
+        "TimeGenerated": "2026-01-15T10:18:00Z",
+        "RequestId": "more-after-alert",
+        "UserId": "user-1",
+        "ResponseStatusCode": 200,
+        "TokenIssuedAt": "2026-01-15T09:50:00Z",
+        "RequestMethod": "GET",
+        "RequestUri": "https://graph.microsoft.com/v1.0/me",
+        "AppId": "app-a",
+        "FixtureArrival": "2026-01-15T12:01:00Z"
+      },
+      {
+        "TimeGenerated": "2026-01-15T10:18:00Z",
+        "RequestId": "late-group",
+        "UserId": "user-1",
+        "ResponseStatusCode": 200,
+        "TokenIssuedAt": "2026-01-15T09:50:00Z",
+        "RequestMethod": "GET",
+        "RequestUri": "https://graph.microsoft.com/v1.0/me",
+        "AppId": "app-c",
+        "FixtureArrival": "2026-01-15T12:02:00Z"
       }
     ]
   },
   "settings": {},
   "evidence": [
-    "RevocationRecord"
+    "RevocationRecord",
+    "RequestCount",
+    "RequestIds"
   ],
   "expected": {
     "req1": [
-      "revoked1"
+      "revoked1",
+      2,
+      [
+        "burst",
+        "req1"
+      ]
     ],
     "req2": [
-      "revoked2"
+      "revoked2",
+      1,
+      [
+        "req2"
+      ]
+    ],
+    "second-app": [
+      "revoked1",
+      1,
+      [
+        "second-app"
+      ]
     ]
-  }
+  },
+  "setEvidence": [
+    "RequestIds"
+  ],
+  "checks": [
+    {
+      "end": "2026-01-15T13:00:00Z",
+      "expected": {
+        "late-group": [
+          "revoked1",
+          1,
+          [
+            "late-group"
+          ]
+        ]
+      }
+    },
+    {
+      "end": "2026-01-15T14:00:00Z",
+      "expected": {}
+    }
+  ]
 }

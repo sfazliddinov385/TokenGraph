@@ -11,8 +11,8 @@ jobs:
   test:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
       - run: python -m pip install ".[test]"
@@ -24,11 +24,11 @@ jobs:
   containment-policy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
-      - uses: open-policy-agent/setup-opa@v2
+      - uses: open-policy-agent/setup-opa@34a30e8a924d1b03ce2cf7abe97250bbb1f332b5 # v2
         with:
           version: "1.23.0"
       - run: python -m pip install ".[test,audit,sir]"
@@ -41,11 +41,11 @@ jobs:
       - run: python -m tokengraph audit-ca --extended --require-z3
       - run: python -m tokengraph benchmark --all --seed 7
       - run: python -m tokengraph report --all --deliver-local --out outputs/verified-packets
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: four-synthetic-incident-packets
           path: outputs/verified-packets/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: python-results
           path: |
@@ -54,8 +54,8 @@ jobs:
   hosted-kql:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
       - run: python -m pip install .
@@ -64,7 +64,7 @@ jobs:
       - name: Run native rules on synthetic records and check adjacent hourly windows
         shell: bash
         run: python tests/native/verify.py | tee native-query-results.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: native-query-results
           path: native-query-results.txt
@@ -73,18 +73,18 @@ jobs:
     timeout-minutes: 20
     services:
       kusto:
-        image: mcr.microsoft.com/azuredataexplorer/kustainer-linux:latest
+        image: mcr.microsoft.com/azuredataexplorer/kustainer-linux@sha256:2a3b10637a1a9da217854b77a8b5cd157fc816f516cf396ca39644f7fc9da9a3
         env:
           ACCEPT_EULA: "Y"
         ports:
           - 127.0.0.1:8080:8080
         options: --memory 4g
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
       - run: python -m pip install "PyYAML>=6,<7"
@@ -103,7 +103,7 @@ jobs:
       - name: Check positives, controls and known misses in the emulator
         shell: bash
         run: python tests/native/verify.py --emulator | tee emulator-results.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: emulator-results
           path: emulator-results.txt
@@ -114,7 +114,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: evidence
       - name: Attach the tested evidence to the published release

@@ -36,11 +36,14 @@ def duration(value):
 def template(settings):
     settings = validated_settings(settings)
     resources = []
+    applied = dict.fromkeys(settings, 0)
     for path in sorted((ROOT / "detections").glob("*/rule.yaml")):
         rule = yaml.safe_load(path.read_text(encoding="utf-8"))
         query = rule["query"]
         for key, value in settings.items():
-            query = query.replace(f"let {key} = dynamic([]);", f"let {key} = dynamic({json.dumps(value)});")
+            placeholder = f"let {key} = dynamic([]);"
+            applied[key] += query.count(placeholder)
+            query = query.replace(placeholder, f"let {key} = dynamic({json.dumps(value)});")
         properties = {k: rule[k] for k in ("description", "severity", "tactics", "entityMappings",
                                              "customDetails", "eventGroupingSettings", "triggerThreshold")}
         techniques = rule["relevantTechniques"]
@@ -54,6 +57,11 @@ def template(settings):
                           "apiVersion": "2024-03-01", "kind": "Scheduled",
                           "name": f"[concat(parameters('workspace'), '/Microsoft.SecurityInsights/{rule_id}')]",
                           "properties": properties})
+    # A reworded placeholder would otherwise ship a rule with an empty tenant list. The device rule
+    # then never matches and the mailbox rule stops checking forwarding, with no error anywhere.
+    unused = sorted(key for key, count in applied.items() if count != 1)
+    if unused:
+        raise ValueError(f"Each setting must replace exactly one placeholder. Check: {', '.join(unused)}")
     return {"$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
             "contentVersion": "1.0.0.0", "parameters": {"workspace": {"type": "string"}}, "resources": resources}
 

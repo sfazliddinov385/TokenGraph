@@ -10,6 +10,37 @@
         "AutonomousSystemNumber": "64512",
         "ResultType": "0",
         "ClientAppUsed": "Browser"
+      },
+      {
+        "Id": "s0",
+        "TimeGenerated": "2026-01-15T09:50:00Z",
+        "FixtureArrival": "2026-01-15T12:20:00Z",
+        "UserPrincipalName": "analyst@lab.invalid",
+        "SessionId": "session",
+        "IPAddress": "203.0.113.9",
+        "AutonomousSystemNumber": "64530",
+        "ResultType": "0",
+        "ClientAppUsed": "Browser"
+      },
+      {
+        "Id": "old-a",
+        "TimeGenerated": "2026-01-14T11:55:00Z",
+        "UserPrincipalName": "boundary@lab.invalid",
+        "SessionId": "boundary-session",
+        "IPAddress": "192.0.2.2",
+        "AutonomousSystemNumber": "64512",
+        "ResultType": "0",
+        "ClientAppUsed": "Browser"
+      },
+      {
+        "Id": "new-a",
+        "TimeGenerated": "2026-01-15T12:00:00Z",
+        "UserPrincipalName": "boundary@lab.invalid",
+        "SessionId": "boundary-session",
+        "IPAddress": "192.0.2.2",
+        "AutonomousSystemNumber": "64512",
+        "ResultType": "0",
+        "ClientAppUsed": "Browser"
       }
     ],
     "AADNonInteractiveUserSignInLogs": [
@@ -22,6 +53,27 @@
         "AutonomousSystemNumber": "64520",
         "ResultType": "0",
         "ClientAppUsed": "Browser"
+      },
+      {
+        "Id": "old-b",
+        "TimeGenerated": "2026-01-14T12:04:00Z",
+        "UserPrincipalName": "boundary@lab.invalid",
+        "SessionId": "boundary-session",
+        "IPAddress": "198.51.100.4",
+        "AutonomousSystemNumber": "64520",
+        "ResultType": "0",
+        "ClientAppUsed": "Browser"
+      },
+      {
+        "Id": "new-b",
+        "TimeGenerated": "2026-01-15T12:02:00Z",
+        "UserPrincipalName": "boundary@lab.invalid",
+        "SessionId": "boundary-session",
+        "IPAddress": "198.51.100.4",
+        "AutonomousSystemNumber": "64520",
+        "ResultType": "0",
+        "ClientAppUsed": "Browser",
+        "FixtureArrival": "2026-01-16T12:20:00Z"
       }
     ],
     "AuditLogs": [
@@ -118,6 +170,24 @@
             "modifiedProperties": []
           }
         ]
+      },
+      {
+        "Id": "boundary-change",
+        "TimeGenerated": "2026-01-15T12:03:00Z",
+        "OperationName": "Register device",
+        "Result": "success",
+        "InitiatedBy": {
+          "user": {
+            "userPrincipalName": "boundary@lab.invalid",
+            "ipAddress": "198.51.100.4"
+          }
+        },
+        "TargetResources": [
+          {
+            "displayName": "test resource",
+            "modifiedProperties": []
+          }
+        ]
       }
     ]
   },
@@ -127,14 +197,66 @@
     ]
   },
   "evidence": [
-    "SessionId"
+    "SessionId",
+    "FirstRecords",
+    "SecondRecords"
   ],
   "expected": {
     "between": [
-      "session"
+      "session",
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ]
     ],
     "add-key": [
-      "session"
+      "session",
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ]
     ]
-  }
+  },
+  "setEvidence": [
+    "FirstRecords",
+    "SecondRecords"
+  ],
+  "checks": [
+    {
+      "end": "2026-01-15T13:00:00Z",
+      "expected": {
+        "early": [
+          "session",
+          [
+            "s0"
+          ],
+          [
+            "s1",
+            "s2"
+          ]
+        ],
+        "boundary-change": [
+          "boundary-session",
+          [
+            "old-a"
+          ],
+          [
+            "old-b"
+          ]
+        ]
+      }
+    },
+    {
+      "end": "2026-01-15T14:00:00Z",
+      "expected": {}
+    },
+    {
+      "end": "2026-01-16T13:00:00Z",
+      "expected": {}
+    }
+  ]
 }

@@ -1,12 +1,20 @@
 # TokenGraph results and evidence
 
+| Test | Evidence available |
+|---|---|
+| Live Entra credential change | Published before-and-after authentication results and credential inventory. A separate cached-token observation is described below. |
+| Azure replay | Four investigations on 40 generated records stored in two custom tables, with screenshots. |
+| Native Sentinel rule queries | Scheduled query logic on labeled fixtures, including delayed arrivals, hourly replay and a duplicate at the lookback boundary. |
+| Local simulation | Python regression tests, containment decisions, and generated benchmarks. |
+| Open field tests | Real mailbox finding with both original source IDs and the ordinary sorting control. Fourteen usable days of normal activity with reviewed alerts. |
+
 ## Live Entra credential checks
 
 In the first test, two credentials could authenticate and read the same lab app. After one was deleted, a fresh sign-in with it failed. The retained credential still worked. The screenshots and audit comparison show each step. [Original investigation](azure-credential-investigation.md#what-changed-in-the-live-tenant)
 
 ![Previously published client output for the deleted and retained credentials](evidence/06-after-cleanup.png)
 
-A follow-up answered a different question. A client that was already running could still read the app with its cached token after credential removal. The client made no token request during that read. A new client starting with an empty cache could no longer authenticate. This was one observation of an app identity. The test ended before token expiry. The screenshot above belongs to the first test.
+A follow-up answered a different question. A client that was already running could still read the app with its cached token after credential removal. The client made no token request during that read. A new client starting with an empty cache could no longer authenticate. This was one observation of an app identity. The test ended before token expiry. No output or screenshot from this follow-up is published in this repository yet. The screenshot above belongs to the first test.
 
 ## Four investigations on Azure
 
@@ -23,7 +31,7 @@ Azure Log Analytics ran four queries against 40 synthetic records in two custom 
 
 ## Local tests and benchmark
 
-The local run passed **114 Python tests** and Ruff. Running the bundled demo produced findings for all four scenarios. In the shared-app simulation, signing out reduced four access paths to three. Reviewed cleanup closed the remaining three, and all 120 modeled users retained access. [Captured command output](evidence/tool-output/local-project-checks.txt) · [Simulation inputs and assumptions](shared-app-walkthrough.md)
+The captured local run passed **114 Python tests** and Ruff. Two regression tests were added after that capture, so a current run collects 116. Running the bundled demo produced findings for all four scenarios. In the shared-app simulation, signing out reduced four access paths to three. Reviewed cleanup closed the remaining three, and all 120 modeled users retained access. [Captured command output](evidence/tool-output/local-project-checks.txt) · [Simulation inputs and assumptions](shared-app-walkthrough.md)
 
 The generated mailbox benchmark detected all 10 planted cases. One of 181 non-attack workflows also alerted. [Benchmark output](evidence/tool-output/mailbox-benchmark.json) · [Evaluation method](evaluation.md)
 

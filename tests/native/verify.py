@@ -3,7 +3,7 @@ import argparse
 import json
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -40,6 +40,7 @@ def fixture_query(rule, case, schemas, end):
             raise ValueError(f"Unknown fixture setting {name}")
         query = query.replace(default, f"let {name} = dynamic({json.dumps(value)});")
     declarations = []
+    cutoff = datetime.fromisoformat(end)
     for table, rows in case["tables"].items():
         fields = schemas[table] | {"FixtureArrival": "datetime"}
         columns = ", ".join(f"{key}:{typ}" for key, typ in fields.items())
@@ -48,6 +49,8 @@ def fixture_query(rule, case, schemas, end):
             row = {"FixtureArrival": row["TimeGenerated"]} | row
             if extra := row.keys() - fields.keys():
                 raise ValueError(f"Unexpected {table} fields: {extra}")
+            if datetime.fromisoformat(row["FixtureArrival"]) >= cutoff:
+                continue
             values.append(", ".join(literal(row.get(key), typ) for key, typ in fields.items()))
         declarations.append(f"let {table} = datatable({columns})[\n" + ",\n".join(values) + "\n];")
     return "\n".join([*declarations, query])
@@ -100,7 +103,30 @@ def gap_case(case, gap, schemas):
     return case | {"tables": case["tables"] | {table: [row | {column: gap["value"]} for row in original]}}
 
 
+def check_replay(get_result):
+    # Use the checked-in fixture builder and the same query adapters as the stored replay.
+    from scripts import azure_replay
+
+    records = azure_replay.records(datetime.now(timezone.utc).replace(microsecond=0) - timedelta(minutes=2))
+    if len(records) != 32:
+        raise ValueError("Expected 32 replay records across B, C and D")
+    source = azure_replay.inline(records)
+    _, rows = get_result(azure_replay.detection_query(source))
+    if rows != azure_replay.EXPECTED:
+        raise ValueError(f"Unexpected B/C/D replay findings: {rows}")
+    screenshot = (ROOT / "docs/queries/session-changes-replay.kql").read_text(encoding="utf-8")
+    query = f'let TokenGraphReplay_CL = {source} | extend RunId="{azure_replay.RUN}";\n' + screenshot
+    _, rows = get_result(query)
+    expected = [["S-B", "SIGN-B1 / SIGN-B2 (4 min)", action, target, record]
+                for action, target, record in [("device", "DEVICE-B", "AUD-B1"), ("mfa", "FACTOR-B", "AUD-B2"),
+                                               ("app_secret", "KEY-B", "AUD-B3")]]
+    if rows != expected:
+        raise ValueError(f"Screenshot 04 evidence differs: {rows}")
+    print("B/C/D replay and screenshot 04: all source IDs matched", flush=True)
+
+
 def main():
+    sys.path.insert(0, str(ROOT))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emulator", action="store_true", help="Use the local TokenGraphTest database.")
     get_result = emulator_result if parser.parse_args().emulator else hosted_result
@@ -114,14 +140,22 @@ def main():
         key = rule["customDetails"]["SourceRecord"]
         required = {"TimeGenerated", *rule["customDetails"].values(), *case["evidence"]}
         required.update(field["columnName"] for entity in rule["entityMappings"] for field in entity["fieldMappings"])
-        checks = [("baseline", 11, case, case["expected"]), ("next hour", 12, case, {}),
-                  ("documented gap", 11, gap_case(case, gaps[name], schemas), {})]
-        for label, hour, inputs, expected in checks:
-            rows = execute(fixture_query(rule, inputs, schemas, f"2026-01-15T{hour}:00:00Z"), required, get_result)
+        checks = [("baseline", "2026-01-15T11:00:00Z", case, case["expected"]),
+                  ("next hour", "2026-01-15T12:00:00Z", case, {}),
+                  ("documented gap", "2026-01-15T11:00:00Z", gap_case(case, gaps[name], schemas), {})]
+        checks.extend(("delayed input", window["end"], case, window["expected"]) for window in case["checks"])
+        for label, end, inputs, expected in checks:
+            rows = execute(fixture_query(rule, inputs, schemas, end), required, get_result)
+            for row in rows:
+                for column in case.get("setEvidence", []):
+                    value = row[column]
+                    row[column] = sorted(json.loads(value) if isinstance(value, str) else value)
             actual = sorted((row[key], [row[k] for k in case["evidence"]]) for row in rows)
             if actual != sorted(expected.items()):
                 sys.exit(f"{name} ({label}): expected {expected}, received {actual}")
-            print(f"{name} ({label}) at {hour}: {len(rows)} matched; evidence IDs verified", flush=True)
+            print(f"{name} ({label}) at {end}: {len(rows)} matched; evidence IDs verified", flush=True)
+
+    check_replay(get_result)
 
 
 if __name__ == "__main__":

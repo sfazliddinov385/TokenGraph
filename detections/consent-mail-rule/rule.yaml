@@ -1,7 +1,7 @@
 id: 5f3b2c1e-7d4a-4c8e-9b1f-2a6d8e0c4b19
 name: Mailbox forwarding or concealment after app consent
 description: Links a user consent to a later Exchange rule change. Configure acceptedDomains before evaluating forwarding.
-version: 1.0.0
+version: 1.1.0
 kind: Scheduled
 severity: Medium
 queryFrequency: 1h
@@ -33,6 +33,7 @@ query: |
   let consents = AuditLogs
   | extend ConsentIngested=ingestion_time()
   | where TimeGenerated between ((runStart - 2d) .. runEnd)
+  | where ConsentIngested < runEnd
   | where OperationName =~ "Consent to application" and Result =~ "success"
   | extend Account=tolower(tostring(InitiatedBy.user.userPrincipalName))
   | where isnotempty(Account) and isnotempty(Id)
@@ -50,13 +51,17 @@ query: |
   OfficeActivity
   | extend RuleIngested=ingestion_time()
   | where TimeGenerated between ((runStart - 1d) .. runEnd)
+  | where RuleIngested < runEnd
   | where OfficeWorkload =~ "Exchange" and Operation in~ ("New-InboxRule","Set-InboxRule","Set-Mailbox")
   | where ResultStatus in~ ("True","Succeeded","Success") and isnotempty(OfficeId)
-  | extend Account=tolower(coalesce(MailboxOwnerUPN, UserId))
-  | where isnotempty(Account)
   | mv-apply p=todynamic(Parameters) on (
       summarize params=make_bag(bag_pack(tolower(tostring(p.Name)), tostring(p.Value)))
     )
+  | extend TargetUPN=tolower(tostring(params.identity))
+  | extend Account=case(isnotempty(MailboxOwnerUPN), tolower(MailboxOwnerUPN),
+                        Operation =~ "Set-Mailbox", iff(TargetUPN matches regex @"^[^@\s]+@[^@\s]+$", TargetUPN, ""),
+                        tolower(UserId))
+  | where isnotempty(Account)
   | extend targets=tolower(strcat_delim(";", params.forwardto, params.forwardasattachmentto, params.redirectto,
                                        params.forwardingsmtpaddress, params.forwardingaddress))
   | extend domains=extract_all(@"@([a-z0-9.-]+)", targets)
@@ -69,9 +74,9 @@ query: |
   | where ConsentTime between ((TimeGenerated - 24h) .. TimeGenerated)
   | extend SameApp=isnotempty(ConsentAppId) and ConsentAppId == RuleAppId
   | extend ObservedAt=max_of(ConsentIngested, RuleIngested)
-  | summarize arg_max(ConsentTime, *) by OfficeId, SameApp
+  | summarize FirstMatch=min(ObservedAt), arg_max(ConsentTime, *) by OfficeId, SameApp
   | extend MatchRank=toint(SameApp)
-  | summarize arg_max(MatchRank, *) by OfficeId
-  | where ObservedAt >= runStart and ObservedAt < runEnd
+  | summarize FirstObserved=min(FirstMatch), arg_max(MatchRank, *) by OfficeId
+  | where FirstObserved >= runStart and FirstObserved < runEnd
   | project TimeGenerated, Account, RuleRecord=OfficeId, Operation, RuleName=tostring(params.name), ExternalDomains,
             Hides, ConsentTime, ConsentRecord, Permissions, ConsentApp, ConsentAppId, RuleAppId, SameApp
