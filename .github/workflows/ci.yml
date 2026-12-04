@@ -73,7 +73,7 @@ jobs:
     timeout-minutes: 20
     services:
       kusto:
-        image: mcr.microsoft.com/azuredataexplorer/kustainer-linux:stable
+        image: mcr.microsoft.com/azuredataexplorer/kustainer-linux:latest
         env:
           ACCEPT_EULA: "Y"
         ports:
@@ -97,9 +97,9 @@ jobs:
         run: |
           url=http://127.0.0.1:8080/v1/rest/mgmt
           curl --fail --silent --show-error --retry 45 --retry-delay 3 --retry-all-errors --max-time 5 \
-            -H 'Content-Type: application/json' -d '{"db":"NetDefaultDB","csl":".show cluster"}' "$url" > /dev/null
+            -H 'Content-Type: application/json' -d '{"csl":".show cluster"}' "$url" > /dev/null
           curl --fail --silent --show-error --max-time 90 -H 'Content-Type: application/json' \
-            -d '{"db":"NetDefaultDB","csl":".create database TokenGraphTest persist (@\"/kustodata/dbs/TokenGraphTest/md\", @\"/kustodata/dbs/TokenGraphTest/data\")"}' "$url" > /dev/null
+            -d '{"csl":".create database TokenGraphTest persist (@\"/kustodata/dbs/TokenGraphTest/md\", @\"/kustodata/dbs/TokenGraphTest/data\")"}' "$url" > /dev/null
       - name: Check positives, controls and known misses in the emulator
         shell: bash
         run: python tests/native/verify.py --emulator | tee emulator-results.txt
