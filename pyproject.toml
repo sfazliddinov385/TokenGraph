@@ -12,7 +12,8 @@ tokengraph = "tokengraph.__main__:main"
 
 [project.optional-dependencies]
 audit = ["z3-solver>=4.12,<5"]
-sir = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
+# FastAPI 0.165.1 calls a logger signature that OpenTelemetry API 1.46.0 changed.
+sir = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "opentelemetry-api!=1.46.0"]
 test = ["pytest>=9,<10", "pytest-cov>=7,<8", "ruff>=0.17,<0.18", "PyYAML>=6,<7"]
 
 [build-system]
